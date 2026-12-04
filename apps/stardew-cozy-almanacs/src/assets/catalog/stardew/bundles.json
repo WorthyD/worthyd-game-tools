@@ -1,1 +1,165 @@
-[]
+[
+  {
+    "id": "community_center",
+    "name": "Community Center",
+    "bundles": [
+      {
+        "id": "crafts_room",
+        "name": "Crafts Room",
+        "bundles": [
+          {
+            "id": "spring_foraging_bundle",
+            "name": "Spring Foraging Bundle",
+            "items": [
+              { "itemId": "wild_horseradish" },
+              { "itemId": "daffodil" },
+              { "itemId": "leek" },
+              { "itemId": "dandelion" }
+            ]
+          },
+          {
+            "id": "summer_foraging",
+            "name": "Summer Foraging Bundle",
+            "items": [
+              { "itemId": "grape" },
+              { "itemId": "spice_berry" },
+              { "itemId": "sweet_pea" }
+            ]
+          },
+          {
+            "id": "fall_foraging_bundle",
+            "name": "Fall Foraging Bundle",
+            "items": [
+              { "itemId": "common_mushroom" },
+              { "itemId": "wild_plum" },
+              { "itemId": "hazelnut" },
+              { "itemId": "blackberry" }
+            ]
+          },
+          {
+            "id": "construction_bundle",
+            "name": "Construction Bundle",
+            "items": [
+              { "itemId": "wood", "quantity": 99 },
+              { "itemId": "wood", "quantity": 99 },
+              { "itemId": "stone", "quantity": 99 },
+              { "itemId": "hardwood", "quantity": 10 }
+            ]
+          },
+          {
+            "id": "exotic_foraging_bundle",
+            "name": "Exotic Foraging Bundle",
+            "required": 5,
+            "items": [
+              { "itemId": "coconut" },
+              {
+                "id": "cactus_fruit",
+                "name": "Cactus Fruit",
+                "imageUrl": "./images/cactus_fruit.png",
+                "links": [{ "text": "Wiki Link", "url": "https://stardewvalleywiki.com/Cactus_Fruit" }]
+              },
+              {
+                "id": "cave_carrot",
+                "name": "Cave Carrot",
+                "imageUrl": "./images/cave_carrot.png",
+                "links": [{ "text": "Wiki Link", "url": "https://stardewvalleywiki.com/Cave_Carrot" }]
+              },
+              { "itemId": "red_mushroom" },
+              { "itemId": "purple_mushroom" },
+              { "itemId": "maple_syrup" },
+              { "itemId": "oak_resin" },
+              { "itemId": "pine_tar" },
+              { "itemId": "morel" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "boiler_room",
+        "name": "Boiler Room",
+        "bundles": [
+          {
+            "id": "blacksmiths_bundle",
+            "name": "Blacksmith's Bundle",
+            "items": [
+              { "itemId": "copper_bar" },
+              { "itemId": "iron_bar" },
+              { "itemId": "gold_bar" }
+            ]
+          },
+          {
+            "id": "geologists_bundle",
+            "name": "Geologist's Bundle",
+            "items": [
+              { "itemId": "quartz" },
+              { "itemId": "earth_crystal" },
+              { "itemId": "frozen_tear" },
+              { "itemId": "fire_quartz" }
+            ]
+          },
+          {
+            "id": "adventurers_bundle",
+            "name": "Adventurer's Bundle",
+            "required": 2,
+            "items": [
+              { "itemId": "slime", "quantity": 99 },
+              { "itemId": "bat_wing", "quantity": 10 },
+              { "itemId": "solar_essence" },
+              { "itemId": "void_essence" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crafting",
+    "name": "Crafting",
+    "items": [
+      { "itemId": "cherry_bomb" },
+      { "itemId": "bomb" },
+      { "itemId": "mega_bomb" },
+      { "itemId": "gate" },
+      { "itemId": "wood_fence" },
+      { "itemId": "stone_fence" },
+      { "itemId": "iron_fence" },
+      { "itemId": "hardwood_fence" },
+      { "itemId": "sprinkler" },
+      { "itemId": "quality_sprinkler" },
+      { "itemId": "iridium_sprinkler" },
+      { "itemId": "mayonnaise_machine" },
+      { "itemId": "bee_house" },
+      { "itemId": "preserves_jar" },
+      { "itemId": "cheese_press" },
+      { "itemId": "loom" },
+      { "itemId": "keg" },
+      { "itemId": "oil_maker" },
+      { "itemId": "cask" },
+      { "itemId": "fish_smoker" },
+      { "itemId": "dehydrator" },
+      { "itemId": "basic_fertilizer" },
+      { "itemId": "quality_fertilizer" },
+      { "itemId": "deluxe_fertilizer" },
+      {
+        "id": "speed_gro",
+        "name": "Speed-Gro",
+        "imageUrl": "./images/speed_gro.png",
+        "links": [{ "text": "Wiki Link", "url": "https://stardewvalleywiki.com/Speed-Gro" }]
+      },
+      { "itemId": "basic_retaining_soil" },
+      { "itemId": "quality_retaining_soil" },
+      { "itemId": "deluxe_retaining_soil" },
+      { "itemId": "tree_fertilizer" },
+      { "itemId": "spring_seeds" },
+      { "itemId": "summer_seeds" },
+      { "itemId": "fall_seeds" },
+      { "itemId": "winter_seeds" },
+      { "itemId": "ancient_seeds" },
+      { "itemId": "grass_starter" },
+      { "itemId": "blue_grass_starter" },
+      { "itemId": "tea_sapling" },
+      { "itemId": "fiber_seeds" },
+      { "itemId": "mystic_tree_seed" }
+    ]
+  }
+]
