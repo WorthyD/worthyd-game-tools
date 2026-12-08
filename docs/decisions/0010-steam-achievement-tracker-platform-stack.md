@@ -3,7 +3,7 @@ status: proposed
 date: 2026-12-08
 decision-makers: Daniel
 summary: The Steam achievement tracker is one set of shared Angular libs (libs/steam-achievements) shipped as a web app, a Capacitor mobile app and an Electron desktop app, all calling an Express proxy that alone holds the Steam API key.
-globs: ['apps/steam-achievements-*/**', 'libs/steam-achievements/**']
+globs: ["apps/steam-achievements-*/**", "libs/steam-achievements/**"]
 enforced-by: review
 superseded-by:
 ---
