@@ -50,3 +50,5 @@ export {
   resolveBundles
 } from './lib/bundles/bundle.utils';
 export type { BundlePath, ResolvedBundle, ResolvedBundleItem } from './lib/bundles/bundle.utils';
+export { ThemeStore, THEME_MODE_STORAGE_KEY } from './lib/theme/theme.store';
+export type { ThemeMode, ThemeState } from './lib/theme/theme.store';

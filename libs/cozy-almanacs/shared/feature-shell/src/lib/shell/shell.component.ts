@@ -7,7 +7,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatBadgeModule } from '@angular/material/badge';
-import { CartStore } from '@cozy-almanacs/state';
+import { CartStore, ThemeStore } from '@cozy-almanacs/state';
 
 /**
  * App frame: the header and footer fill the viewport edges and never scroll.
@@ -33,6 +33,14 @@ import { CartStore } from '@cozy-almanacs/state';
         <a mat-button routerLink="/crafting-cart/list">Shopping List</a>
         <a mat-button routerLink="/bundles">Bundles</a>
         <span class="flex-auto"> </span>
+        <button
+          mat-icon-button
+          class="theme-toggle"
+          (click)="theme.toggle()"
+          [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        >
+          <mat-icon>{{ theme.isDark() ? 'dark_mode' : 'light_mode' }}</mat-icon>
+        </button>
         <button mat-icon-button (click)="cartDrawer.toggle()" [matBadge]="cartCount()" aria-label="Toggle cart">
           <mat-icon> shopping_cart </mat-icon>
         </button>
@@ -73,6 +81,9 @@ export class ShellComponentComponent {
   cartState = inject(CartStore);
 
   cartCount = this.cartState.cartCount;
+
+  /** Light (sun) or dark (moon) mode; follows the OS until the user toggles, then remembers the choice. */
+  readonly theme = inject(ThemeStore);
 
   readonly year = new Date().getFullYear();
 }

@@ -34,7 +34,10 @@
           "apps/cozy-almanacs/src/styles/material.scss",
           "apps/cozy-almanacs/src/styles.css"
         ],
-        "scripts": []
+        "scripts": [],
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/cozy-almanacs/shared/feature-shell/src/styles"]
+        }
       },
       "configurations": {
         "production": {
