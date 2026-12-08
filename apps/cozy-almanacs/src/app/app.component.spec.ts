@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CatalogStore } from '@cozy-almanacs/state';
 import { AppComponent } from './app.component';
-import { config } from './catalog/config';
-import { items } from './catalog/items';
+import { catalogDatasets } from './catalog/datasets';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -19,21 +17,7 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('cozy-almanacs');
   });
 
-  it('should load the catalog into the CatalogStore', () => {
-    TestBed.createComponent(AppComponent);
-    const catalog = TestBed.inject(CatalogStore);
-    expect(catalog.loaded()).toBe(true);
-    expect(catalog.ids()).toEqual([...new Set(items.map((item) => item.id))]);
-  });
-
-  it('should resolve every item category and tag id from the config', () => {
-    TestBed.createComponent(AppComponent);
-    const catalog = TestBed.inject(CatalogStore);
-    expect(catalog.categories()).toEqual(config.categories);
-    expect(catalog.tags()).toEqual(config.tags);
-    for (const item of items) {
-      item.categories.forEach((id) => expect(catalog.categoryMap()[id]).toBeDefined());
-      item.tags.forEach((id) => expect(catalog.tagMap()[id]).toBeDefined());
-    }
+  it('should ship no game data of its own', () => {
+    expect(catalogDatasets).toEqual([]);
   });
 });

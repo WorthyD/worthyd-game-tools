@@ -19,9 +19,14 @@ generated from them — edit the sources, then run `npm run ai:sync`.
 | Shared | — | `libs/shared/**` | `@worthyd/shared/...` | `lib-` |
 
 Each app has a matching `<app>-e2e` Cypress project. `libs/dcd-plugin` is a local Nx plugin with
-the `dcd-lib-generator` generator. Cozy Almanacs catalog data (`apps/cozy-almanacs/src/app/catalog/`
-`config.ts` for labels, `items.ts` for items) is edited with the catalog editor at `/crafting-cart/config`,
-which exports both files; there is no scraper. `reference-json/` holds sample Destiny API responses.
+the `dcd-lib-generator` generator. Game data lives in its game app as JSON assets fetched at runtime
+(ADR 0011): the Stardew catalog is `apps/stardew-cozy-almanacs/src/assets/catalog/stardew/` (`config.json`
+for labels, `items.json` for items, `bundles.json`), registered in `src/app/catalog/datasets.ts` and loaded
+by `CatalogDatasetLoader` (`@cozy-almanacs/state`), which checks each file against the catalog schema. Edit
+the data with the catalog editor at `/crafting-cart/config` and the bundle editor at `/bundles/config`, which
+export the JSON files; there is no scraper. Item images are in `apps/stardew-cozy-almanacs/src/assets/images/`.
+`cozy-almanacs` is the hub and ships no game data: only its development build swaps in the Stardew
+`datasets.ts` and assets (`fileReplacements` and `assets` in its `project.json`, ADR 0010). `reference-json/` holds sample Destiny API responses.
 Cozy Almanacs libs are split into `libs/cozy-almanacs/shared/*` (shell, state, models, item card:
 `@cozy-almanacs/{shell,state,models,ui/item-card}`) and `libs/cozy-almanacs/crafting-cart/*` (the
 Crafting Cart almanac at `/crafting-cart`: `@cozy-almanacs/crafting-cart/...`).
@@ -41,7 +46,7 @@ TypeScript 6.0, Node 22 (`.nvmrc`), npm.
 - **TypeScript `strict` is not enabled** in `tsconfig.base.json`. Write strict-safe code anyway
   (no implicit `any`, handle `undefined`).
 - **Steam Achievement Tracker**: all features live in `libs/steam-achievements/*` and are shared by the
-  web, mobile and desktop apps (ADR 0010). The Steam API key exists only in `steam-achievements-api`
+  web, mobile and desktop apps (ADR 0012). The Steam API key exists only in `steam-achievements-api`
   (`STEAM_API_KEY` env var, `apps/steam-achievements-api/.env` locally); never put it in a client.
 - DCD needs `npm run config` (writes `apps/destiny-clan-dashboard/src/environments/secrets.ts`
   from the `API_KEY` env var) before it builds. Never commit that file or print its contents.

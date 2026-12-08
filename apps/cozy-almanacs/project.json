@@ -5,6 +5,7 @@
   "prefix": "app",
   "sourceRoot": "apps/cozy-almanacs/src",
   "tags": ["type:app"],
+  "implicitDependencies": ["stardew-cozy-almanacs"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
@@ -25,10 +26,6 @@
           },
           {
             "glob": "**/*",
-            "input": "apps/cozy-almanacs/src/assets"
-          },
-          {
-            "glob": "**/*",
             "input": "apps/cozy-almanacs/src/_redirects"
           }
         ],
@@ -37,7 +34,10 @@
           "apps/cozy-almanacs/src/styles/material.scss",
           "apps/cozy-almanacs/src/styles.css"
         ],
-        "scripts": []
+        "scripts": [],
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/cozy-almanacs/shared/feature-shell/src/styles"]
+        }
       },
       "configurations": {
         "production": {
@@ -58,7 +58,27 @@
         "development": {
           "optimization": false,
           "extractLicenses": false,
-          "sourceMap": true
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/cozy-almanacs/src/app/catalog/datasets.ts",
+              "with": "apps/stardew-cozy-almanacs/src/app/catalog/datasets.ts"
+            }
+          ],
+          "assets": [
+            {
+              "glob": "**/*",
+              "input": "apps/cozy-almanacs/public"
+            },
+            {
+              "glob": "**/*",
+              "input": "apps/cozy-almanacs/src/_redirects"
+            },
+            {
+              "glob": "**/*",
+              "input": "apps/stardew-cozy-almanacs/src/assets"
+            }
+          ]
         }
       }
     },

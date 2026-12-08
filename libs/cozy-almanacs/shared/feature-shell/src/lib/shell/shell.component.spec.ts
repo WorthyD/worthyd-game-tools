@@ -19,6 +19,11 @@ describe('ShellComponentComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.classList.remove('day', 'night');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -31,7 +36,7 @@ describe('ShellComponentComponent', () => {
     expect(parts).toEqual(['mat-toolbar', 'mat-drawer-container', 'footer']);
   });
 
-  it('brands the frame as Cozy Almanacs and links to the Crafting Cart pages', () => {
+  it('brands the frame as Cozy Almanacs and links to the Crafting Cart and Bundles pages', () => {
     const element: HTMLElement = fixture.nativeElement;
     const links = Array.from(element.querySelectorAll('mat-toolbar a')).map((link) => [
       link.textContent?.trim(),
@@ -42,8 +47,29 @@ describe('ShellComponentComponent', () => {
     expect(element.querySelector('footer')?.textContent).toContain('Cozy Almanacs');
     expect(links).toEqual([
       ['Crafting Cart', '/crafting-cart'],
-      ['Shopping List', '/crafting-cart/list']
+      ['Shopping List', '/crafting-cart/list'],
+      ['Bundles', '/bundles']
     ]);
+  });
+
+  it('shows a sun next to the cart in light mode and a moon after switching to dark mode', () => {
+    const element: HTMLElement = fixture.nativeElement;
+    const toolbarButtons = () => Array.from(element.querySelectorAll('mat-toolbar button'));
+    const toggle = () => element.querySelector<HTMLButtonElement>('button.theme-toggle');
+
+    expect(toolbarButtons().map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Switch to dark mode',
+      'Toggle cart'
+    ]);
+    expect(toggle()?.textContent?.trim()).toBe('light_mode');
+
+    toggle()?.click();
+    fixture.detectChanges();
+
+    expect(toggle()?.textContent?.trim()).toBe('dark_mode');
+    expect(toggle()?.getAttribute('aria-label')).toBe('Switch to light mode');
+    expect(document.documentElement.classList).toContain('night');
+    expect(localStorage.getItem('TEST-theme-mode')).toBe(JSON.stringify('dark'));
   });
 });
 
@@ -58,5 +84,11 @@ describe('shellRoutes', () => {
     const craftingCart = children.find((route) => route.path === 'crafting-cart');
 
     expect(craftingCart?.children?.map((route) => route.path)).toEqual(['', 'list', 'config', 'config/:datasetId']);
+  });
+
+  it('nests the bundle tracker and bundle editor under bundles, with the editor before :bundleId', () => {
+    const bundles = children.find((route) => route.path === 'bundles');
+
+    expect(bundles?.children?.map((route) => route.path)).toEqual(['', 'config', 'config/:datasetId', ':bundleId']);
   });
 });

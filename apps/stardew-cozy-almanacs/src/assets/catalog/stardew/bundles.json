@@ -1,0 +1,192 @@
+[
+  {
+    "id": "community_center",
+    "name": "Community Center",
+    "bundles": [
+      {
+        "id": "crafts_room",
+        "name": "Crafts Room",
+        "bundles": [
+          {
+            "id": "spring_foraging_bundle",
+            "name": "Spring Foraging Bundle",
+            "items": [
+              { "itemId": "wild_horseradish" },
+              { "itemId": "daffodil" },
+              { "itemId": "leek" },
+              { "itemId": "dandelion" }
+            ]
+          },
+          {
+            "id": "summer_foraging",
+            "name": "Summer Foraging Bundle",
+            "items": [
+              { "itemId": "grape" },
+              { "itemId": "spice_berry" },
+              { "itemId": "sweet_pea" }
+            ]
+          },
+          {
+            "id": "fall_foraging_bundle",
+            "name": "Fall Foraging Bundle",
+            "items": [
+              { "itemId": "common_mushroom" },
+              { "itemId": "wild_plum" },
+              { "itemId": "hazelnut" },
+              { "itemId": "blackberry" }
+            ]
+          },
+          {
+            "id": "construction_bundle",
+            "name": "Construction Bundle",
+            "items": [
+              { "itemId": "wood", "quantity": 99 },
+              { "itemId": "wood", "quantity": 99 },
+              { "itemId": "stone", "quantity": 99 },
+              { "itemId": "hardwood", "quantity": 10 }
+            ]
+          },
+          {
+            "id": "exotic_foraging_bundle",
+            "name": "Exotic Foraging Bundle",
+            "required": 5,
+            "items": [
+              { "itemId": "coconut" },
+              { "itemId": "red_mushroom" },
+              { "itemId": "purple_mushroom" },
+              { "itemId": "maple_syrup" },
+              { "itemId": "oak_resin" },
+              { "itemId": "pine_tar" },
+              { "itemId": "morel" },
+              { "itemId": "cactus_fruit" },
+              { "itemId": "cave_carrot" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "boiler_room",
+        "name": "Boiler Room",
+        "bundles": [
+          {
+            "id": "blacksmiths_bundle",
+            "name": "Blacksmith's Bundle",
+            "items": [
+              { "itemId": "copper_bar" },
+              { "itemId": "iron_bar" },
+              { "itemId": "gold_bar" }
+            ]
+          },
+          {
+            "id": "geologists_bundle",
+            "name": "Geologist's Bundle",
+            "items": [
+              { "itemId": "quartz" },
+              { "itemId": "earth_crystal" },
+              { "itemId": "frozen_tear" },
+              { "itemId": "fire_quartz" }
+            ]
+          },
+          {
+            "id": "adventurers_bundle",
+            "name": "Adventurer's Bundle",
+            "required": 2,
+            "items": [
+              { "itemId": "slime", "quantity": 99 },
+              { "itemId": "bat_wing", "quantity": 10 },
+              { "itemId": "solar_essence" },
+              { "itemId": "void_essence" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pantry",
+        "name": "Pantry",
+        "bundles": [
+          { "id": "spring_crops_bundle", "name": " Spring Crops Bundle" },
+          { "id": "summer_crops_bundle", "name": "Summer Crops Bundle" },
+          { "id": "fall_crops_bundle", "name": "Fall Crops Bundle" },
+          { "id": "quality_crops_bundle", "name": "Quality Crops Bundle" },
+          { "id": "animal_bundle", "name": " Animal Bundle" },
+          { "id": "artisan_bundle", "name": " Artisan Bundle" }
+        ]
+      },
+      {
+        "id": "fish_tank",
+        "name": "Fish Tank",
+        "bundles": [
+          { "id": "river_fish_bundle", "name": "River Fish Bundle" },
+          { "id": "new_bundle", "name": "New Bundle" },
+          { "id": "lake_fish_bundle", "name": "Lake Fish Bundle" },
+          { "id": "ocean_fish_bundle", "name": "Ocean Fish Bundle" },
+          { "id": "night_fishing_bundle", "name": "Night Fishing Bundle" },
+          { "id": "crab_pot_bundle", "name": "Crab Pot Bundle" },
+          { "id": "specialty_fish_bundle", "name": "Specialty Fish Bundle" }
+        ]
+      },
+      {
+        "id": "bulletin_board",
+        "name": "Bulletin Board",
+        "bundles": [
+          { "id": "chef_s_bundle", "name": "Chef's Bundle" },
+          { "id": "dye_bundle", "name": "Dye Bundle" },
+          { "id": "field_research_bundle", "name": "Field Research Bundle" },
+          { "id": "fodder_bundle", "name": "Fodder Bundle" },
+          { "id": "enchanter_s_bundle", "name": "Enchanter's Bundle" }
+        ]
+      },
+      { "id": "vault", "name": "Vault" }
+    ]
+  },
+  {
+    "id": "crafting",
+    "name": "Crafting",
+    "items": [
+      { "itemId": "cherry_bomb" },
+      { "itemId": "bomb" },
+      { "itemId": "mega_bomb" },
+      { "itemId": "gate" },
+      { "itemId": "wood_fence" },
+      { "itemId": "stone_fence" },
+      { "itemId": "iron_fence" },
+      { "itemId": "hardwood_fence" },
+      { "itemId": "sprinkler" },
+      { "itemId": "quality_sprinkler" },
+      { "itemId": "iridium_sprinkler" },
+      { "itemId": "mayonnaise_machine" },
+      { "itemId": "bee_house" },
+      { "itemId": "preserves_jar" },
+      { "itemId": "cheese_press" },
+      { "itemId": "loom" },
+      { "itemId": "keg" },
+      { "itemId": "oil_maker" },
+      { "itemId": "cask" },
+      { "itemId": "fish_smoker" },
+      { "itemId": "dehydrator" },
+      { "itemId": "basic_fertilizer" },
+      { "itemId": "quality_fertilizer" },
+      { "itemId": "deluxe_fertilizer" },
+      {
+        "id": "speed_gro",
+        "name": "Speed-Gro",
+        "imageUrl": "./images/speed_gro.png",
+        "links": [{ "text": "Wiki Link", "url": "https://stardewvalleywiki.com/Speed-Gro" }]
+      },
+      { "itemId": "basic_retaining_soil" },
+      { "itemId": "quality_retaining_soil" },
+      { "itemId": "deluxe_retaining_soil" },
+      { "itemId": "tree_fertilizer" },
+      { "itemId": "spring_seeds" },
+      { "itemId": "summer_seeds" },
+      { "itemId": "fall_seeds" },
+      { "itemId": "winter_seeds" },
+      { "itemId": "ancient_seeds" },
+      { "itemId": "grass_starter" },
+      { "itemId": "blue_grass_starter" },
+      { "itemId": "tea_sapling" },
+      { "itemId": "fiber_seeds" },
+      { "itemId": "mystic_tree_seed" }
+    ]
+  }
+]

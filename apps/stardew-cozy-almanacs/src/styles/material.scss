@@ -1,0 +1,12 @@
+// Stardew Day/Night theme, shared with the other Cozy Almanacs app. It lives in the shell lib
+// (libs/cozy-almanacs/shared/feature-shell/src/styles) and is found through stylePreprocessorOptions.includePaths.
+@use 'stardew-theme';
+
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+}

@@ -72,7 +72,7 @@ const duplicates = (ids: string[]): string[] =>
 /**
  * Draft state for the catalog editor. Every change is written to local storage under the dataset's id,
  * so leaving the page loses nothing; the draft is only cleared by discarding it or by editing it back
- * to match the source files. "Saving" is manual: copy `configFile()` / `itemsFile()` over the files.
+ * to match the source files. "Saving" is manual: copy `configFile()` / `itemsFile()` over the JSON files.
  *
  * Provide it on the editor component, not in root, so each visit starts from `open()`.
  */
@@ -281,6 +281,23 @@ export const CatalogEditorStore = signalStore(
           .map((item) => ({ ...item, ...labels }));
         if (added.length) {
           updateItems((list) => [...list, ...added]);
+        }
+        return added.map((_, i) => draft.items.length + i);
+      },
+
+      /**
+       * Appends finished items (e.g. from the "Add items" dialog). Skips items without an id and ids that
+       * already exist. Returns the indexes of the added items.
+       */
+      addItems(items: Item[]): number[] {
+        const draft = store.draft();
+        if (!draft) {
+          return [];
+        }
+        const existing = new Set(draft.items.map(({ id }) => id));
+        const added = items.filter(({ id }) => !!id && !existing.has(id) && !!existing.add(id));
+        if (added.length) {
+          updateItems((list) => [...list, ...clone(added)]);
         }
         return added.map((_, i) => draft.items.length + i);
       },

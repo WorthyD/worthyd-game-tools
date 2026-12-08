@@ -175,6 +175,10 @@
                 <mat-icon>add</mat-icon>
                 Add item
               </button>
+              <button mat-flat-button type="button" (click)="openAddItems()">
+                <mat-icon>playlist_add</mat-icon>
+                Add up to {{ maxNewItems }} items
+              </button>
               <mat-form-field subscriptSizing="dynamic" class="min-w-96 flex-auto">
                 <mat-label>Paste wiki urls, one per line</mat-label>
                 <textarea #urls matInput rows="1" aria-label="Wiki urls"></textarea>
@@ -430,5 +434,9 @@
         </ng-template>
       </mat-tab>
     </mat-tab-group>
+  } @else if (loadError()) {
+    <p class="p-6" role="alert">{{ loadError() }}</p>
+  } @else {
+    <p class="editor-muted p-6">Loading…</p>
   }
 </div>

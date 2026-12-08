@@ -1,8 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { CatalogStore } from '@cozy-almanacs/state';
-import { config } from './catalog/config';
-import { items } from './catalog/items';
 
 @Component({
   imports: [RouterModule],
@@ -13,10 +10,4 @@ import { items } from './catalog/items';
 })
 export class AppComponent {
   title = 'cozy-almanacs';
-
-  private readonly catalog = inject(CatalogStore);
-
-  constructor() {
-    this.catalog.init(items, { categories: config.categories, tags: config.tags });
-  }
 }
