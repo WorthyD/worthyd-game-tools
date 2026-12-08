@@ -135,7 +135,8 @@
           { "id": "fodder_bundle", "name": "Fodder Bundle" },
           { "id": "enchanter_s_bundle", "name": "Enchanter's Bundle" }
         ]
-      }
+      },
+      { "id": "vault", "name": "Vault" }
     ]
   },
   {

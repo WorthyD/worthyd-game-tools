@@ -1,0 +1,56 @@
+// Stardew Day (light) and Stardew Night (dark) Material 3 themes for the Cozy Almanacs apps.
+//
+// The palettes in _day-colors.scss and _night-colors.scss are generated; regenerate them instead of editing:
+//   npx nx g @angular/material:theme-color --primaryColor='#3b8fd9' --tertiaryColor='#5c9e3a' \
+//     --neutralColor='#6c7a84' --directory=<tmp>   (Day: sky, meadow hills, cloud shadow)
+//   npx nx g @angular/material:theme-color --primaryColor='#6a35b0' --secondaryColor='#4a43a8' \
+//     --tertiaryColor='#2f6b3e' --neutralColor='#5f5a76' --directory=<tmp>   (Night: horizon, indigo sky, hills, haze)
+//
+// Mode: the OS setting by default. ThemeStore (@cozy-almanacs/state) adds html.day or html.night once the user
+// picks a mode with the header toggle, and that class wins over the OS setting.
+@use '@angular/material' as mat;
+@use 'day-colors' as day;
+@use 'night-colors' as night;
+
+@mixin night-colors {
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: night.$primary-palette,
+        tertiary: night.$tertiary-palette
+      )
+    )
+  );
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: day.$primary-palette,
+        tertiary: day.$tertiary-palette
+      ),
+      typography: Roboto,
+      density: 0
+    )
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.day) {
+    @include night-colors;
+  }
+}
+
+html.night {
+  @include night-colors;
+}
+
+body {
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}

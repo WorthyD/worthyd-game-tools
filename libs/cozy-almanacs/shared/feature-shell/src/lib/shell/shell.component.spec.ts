@@ -19,6 +19,11 @@ describe('ShellComponentComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.classList.remove('day', 'night');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -45,6 +50,26 @@ describe('ShellComponentComponent', () => {
       ['Shopping List', '/crafting-cart/list'],
       ['Bundles', '/bundles']
     ]);
+  });
+
+  it('shows a sun next to the cart in light mode and a moon after switching to dark mode', () => {
+    const element: HTMLElement = fixture.nativeElement;
+    const toolbarButtons = () => Array.from(element.querySelectorAll('mat-toolbar button'));
+    const toggle = () => element.querySelector<HTMLButtonElement>('button.theme-toggle');
+
+    expect(toolbarButtons().map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Switch to dark mode',
+      'Toggle cart'
+    ]);
+    expect(toggle()?.textContent?.trim()).toBe('light_mode');
+
+    toggle()?.click();
+    fixture.detectChanges();
+
+    expect(toggle()?.textContent?.trim()).toBe('dark_mode');
+    expect(toggle()?.getAttribute('aria-label')).toBe('Switch to light mode');
+    expect(document.documentElement.classList).toContain('night');
+    expect(localStorage.getItem('TEST-theme-mode')).toBe(JSON.stringify('dark'));
   });
 });
 
