@@ -1,0 +1,30 @@
+// Shared Angular Material (M3) theme for the Steam achievement tracker apps.
+// Each app's styles.scss does `@use 'steam-theme';` (the folder is on the apps'
+// stylePreprocessorOptions.includePaths), so web, mobile and desktop look the same.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette
+      ),
+      typography: Roboto,
+      density: 0
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
