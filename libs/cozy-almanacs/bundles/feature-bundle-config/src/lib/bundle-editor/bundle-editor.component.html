@@ -168,7 +168,7 @@
                     <input
                       class="editor-input"
                       [value]="bundle.name"
-                      (input)="update({ name: $any($event.target).value })"
+                      (input)="setName($event)"
                       data-testid="bundle-name"
                     />
                   </label>
@@ -292,6 +292,7 @@
                               [placeholder]="catalogItem?.name ?? ''"
                               [attr.aria-label]="'Name of row ' + (i + 1)"
                               [value]="item.name ?? ''"
+                              (input)="pasteItemName(i, item, $event)"
                               (change)="updateItem(i, { name: $any($event.target).value })"
                             />
                           </td>

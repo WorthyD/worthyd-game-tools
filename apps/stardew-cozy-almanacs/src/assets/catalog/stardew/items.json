@@ -6608,5 +6608,35 @@
     "ingredients": [],
     "categories": ["fish"],
     "tags": []
+  },
+  {
+    "id": "cave_carrot",
+    "name": "Cave Carrot",
+    "description": "A starchy snack found in caves. It helps miners work longer.",
+    "imageUrl": "./images/cave_carrot.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Cave_Carrot"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["foraging"],
+    "tags": []
+  },
+  {
+    "id": "cactus_fruit",
+    "name": "Cactus Fruit",
+    "description": "",
+    "imageUrl": "./images/cactus_fruit.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Cactus_Fruit"
+      }
+    ],
+    "ingredients": [],
+    "categories": [],
+    "tags": []
   }
 ]

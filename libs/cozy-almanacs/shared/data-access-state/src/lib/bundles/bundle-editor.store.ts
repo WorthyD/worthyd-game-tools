@@ -222,6 +222,21 @@ export const BundleEditorStore = signalStore(
         updateBundle(path, (bundle) => ({ ...bundle, ...changes }));
       },
 
+      /**
+       * Sets a bundle's name and derives its id from it the same way wiki urls do ("Crafts Room" → `crafts_room`),
+       * adding `_2`, `_3`… when another bundle has that id. A name with no letters or digits keeps the old id.
+       */
+      renameBundle(path: BundlePath, name: string): void {
+        const current = bundleAt(store.draft() ?? [], path);
+        if (!current) {
+          return;
+        }
+        const taken = takenIds();
+        taken.delete(current.id);
+        const id = toCatalogId(name);
+        updateBundle(path, (bundle) => ({ ...bundle, name, id: id ? uniqueId(id, taken) : bundle.id }));
+      },
+
       /** Copies a bundle (and its children, with new ids) right after it. Returns the copy's path. */
       duplicateBundle(path: BundlePath): BundlePath {
         const original = bundleAt(store.draft() ?? [], path);
@@ -280,6 +295,19 @@ export const BundleEditorStore = signalStore(
 
       updateItem(path: BundlePath, index: number, changes: Partial<BundleItem>): void {
         updateItems(path, (list) => list.map((item, i) => (i === index ? { ...item, ...changes } : item)));
+      },
+
+      /**
+       * Sets an item's name and derives its id from it the same way wiki urls do, unique within the bundle.
+       * A name with no letters or digits keeps the old id.
+       */
+      renameItem(path: BundlePath, index: number, name: string): void {
+        const items = bundleAt(store.draft() ?? [], path)?.items ?? [];
+        const taken = new Set(items.filter((_, i) => i !== index).map(bundleItemKey));
+        const id = toCatalogId(name);
+        updateItems(path, (list) =>
+          list.map((item, i) => (i === index ? { ...item, name, ...(id ? { id: uniqueId(id, taken) } : {}) } : item))
+        );
       },
 
       removeItem(path: BundlePath, index: number): void {

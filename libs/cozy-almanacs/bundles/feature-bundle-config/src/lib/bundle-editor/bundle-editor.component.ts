@@ -31,6 +31,8 @@ interface ExportFile {
 
 const exportFile = (path: string, text: string): ExportFile => ({ path, name: path.split('/').pop() ?? path, text });
 
+const isPaste = (event: Event): boolean => event instanceof InputEvent && event.inputType === 'insertFromPaste';
+
 const samePath = (a: BundlePath, b: BundlePath): boolean => a.length === b.length && a.every((n, i) => n === b[i]);
 
 /**
@@ -160,6 +162,16 @@ export class BundleEditorComponent {
     this.store.updateBundle(this.selectedPath(), changes);
   }
 
+  /** Typing edits only the name; pasting a name also sets the id, the same way a pasted wiki url does. */
+  protected setName(event: Event): void {
+    const name = (event.target as HTMLInputElement).value;
+    if (isPaste(event)) {
+      this.store.renameBundle(this.selectedPath(), name);
+    } else {
+      this.update({ name });
+    }
+  }
+
   protected setRequired(value: string): void {
     const required = parseInt(value, 10);
     this.update({ required: Number.isNaN(required) ? undefined : required });
@@ -211,6 +223,13 @@ export class BundleEditorComponent {
 
   protected updateItem(index: number, changes: Partial<BundleItem>): void {
     this.store.updateItem(this.selectedPath(), index, changes);
+  }
+
+  /** Pasting a one-off's name also sets its id, the same way a pasted wiki url does. Typing waits for (change). */
+  protected pasteItemName(index: number, item: BundleItem, event: Event): void {
+    if (isPaste(event) && !item.itemId) {
+      this.store.renameItem(this.selectedPath(), index, (event.target as HTMLInputElement).value);
+    }
   }
 
   protected setQuantity(index: number, value: string): void {
