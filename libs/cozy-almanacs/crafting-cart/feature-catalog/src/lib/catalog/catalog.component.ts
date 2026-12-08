@@ -6,8 +6,10 @@ import {
   ViewChild,
   OnInit,
   ChangeDetectionStrategy,
+  isDevMode,
   signal
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CartStore, CatalogStore } from '@cozy-almanacs/state';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -26,6 +28,7 @@ import { LabelFilterComponent } from './label-filter.component';
     MatCardModule,
     MatIconModule,
     MatTableModule,
+    RouterLink,
     CartQuantityComponent,
     ItemCardComponent,
     ItemLinksMenuComponent,
@@ -56,6 +59,12 @@ import { LabelFilterComponent } from './label-filter.component';
             <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
             Clear filters
           </button>
+        }
+        @if (showConfigLink) {
+          <a mat-button routerLink="/crafting-cart/config" data-testid="edit-config-link">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Edit config
+          </a>
         }
       </div>
       <ng-template #cardTemplate let-data="data">
@@ -92,6 +101,8 @@ import { LabelFilterComponent } from './label-filter.component';
 export class CatalogComponent implements OnInit {
   readonly catalog = inject(CatalogStore);
   readonly cart = inject(CartStore);
+  /** The catalog editor is a maintainer tool, so its link only shows in dev builds (e.g. `nx serve`). */
+  showConfigLink = isDevMode();
   catalogItems = this.catalog.entities;
 
   readonly categories = computed(() => labelOptions(this.catalog.categories(), this.catalogItems(), 'categories'));

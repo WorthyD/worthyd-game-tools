@@ -87,6 +87,35 @@ describe('BundleEditorComponent', () => {
     expect(root.querySelector('[data-test="draft-status"]')?.textContent).toContain('Draft autosaved');
   });
 
+  it('sets the id from a pasted name but not a typed one', async () => {
+    const { root, click, harness } = await setup();
+    click('[data-testid="tree-node"]', 1);
+    const name = root.querySelector('[data-testid="bundle-name"]') as HTMLInputElement;
+    const id = () => (root.querySelector('[data-testid="bundle-id"]') as HTMLInputElement).value;
+
+    name.value = 'Building';
+    name.dispatchEvent(new InputEvent('input', { inputType: 'insertText' }));
+    harness.detectChanges();
+    expect(id()).toBe('construction');
+
+    name.value = "Boiler Room's Bundle";
+    name.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste' }));
+    harness.detectChanges();
+    expect(id()).toBe('boiler_room_s_bundle');
+    expect(names(root)).toEqual(['Room', "Boiler Room's Bundle"]);
+  });
+
+  it('sets a one-off item id from a pasted name', async () => {
+    const { root, click, harness } = await setup();
+    click('[data-testid="add-one-off"]');
+    const name = root.querySelector('[aria-label="Name of row 1"]') as HTMLInputElement;
+    name.value = 'Secret Note 1';
+    name.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste' }));
+    harness.detectChanges();
+
+    expect((root.querySelector('[aria-label="Id of row 1"]') as HTMLInputElement).value).toBe('secret_note_1');
+  });
+
   it('adds catalog items, one-offs and sub-bundles to the selected bundle', async () => {
     const { root, click, buttonByText, harness } = await setup();
     const input = root.querySelector('[data-testid="add-catalog-input"]') as HTMLInputElement;

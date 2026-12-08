@@ -97,6 +97,34 @@ describe('BundleEditorStore', () => {
     ]);
   });
 
+  it('derives a bundle id from its name, like a wiki url, keeping it unique', () => {
+    const store = createStore([
+      { id: 'room', name: 'Room' },
+      { id: 'other', name: 'Other' }
+    ]);
+    store.renameBundle([1], 'Crafts Room!');
+    expect(store.draft()?.[1]).toEqual({ id: 'crafts_room', name: 'Crafts Room!' });
+
+    store.renameBundle([1], 'Room');
+    expect(store.draft()?.[1].id).toBe('room_2');
+
+    store.renameBundle([0], 'Room');
+    expect(store.draft()?.[0].id).toBe('room');
+
+    store.renameBundle([1], '???');
+    expect(store.draft()?.[1]).toEqual({ id: 'room_2', name: '???' });
+  });
+
+  it('derives a one-off item id from its name, unique within the bundle', () => {
+    const store = createStore();
+    store.addItems([0], [{ itemId: 'wood' }, { id: 'item_2', name: 'Item 2' }]);
+    store.renameItem([0], 1, 'Secret Note #1');
+    expect(store.draft()?.[0].items?.[1]).toEqual({ id: 'secret_note_1', name: 'Secret Note #1' });
+
+    store.renameItem([0], 1, 'Wood');
+    expect(store.draft()?.[0].items?.[1].id).toBe('wood_2');
+  });
+
   it('inserts the template, duplicates, moves and removes bundles', () => {
     const store = createStore();
     expect(store.insertBundle(null, bundleTemplate)).toEqual([1]);

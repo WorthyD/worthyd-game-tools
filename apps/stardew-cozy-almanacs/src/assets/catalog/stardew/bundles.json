@@ -52,24 +52,14 @@
             "required": 5,
             "items": [
               { "itemId": "coconut" },
-              {
-                "id": "cactus_fruit",
-                "name": "Cactus Fruit",
-                "imageUrl": "./images/cactus_fruit.png",
-                "links": [{ "text": "Wiki Link", "url": "https://stardewvalleywiki.com/Cactus_Fruit" }]
-              },
-              {
-                "id": "cave_carrot",
-                "name": "Cave Carrot",
-                "imageUrl": "./images/cave_carrot.png",
-                "links": [{ "text": "Wiki Link", "url": "https://stardewvalleywiki.com/Cave_Carrot" }]
-              },
               { "itemId": "red_mushroom" },
               { "itemId": "purple_mushroom" },
               { "itemId": "maple_syrup" },
               { "itemId": "oak_resin" },
               { "itemId": "pine_tar" },
-              { "itemId": "morel" }
+              { "itemId": "morel" },
+              { "itemId": "cactus_fruit" },
+              { "itemId": "cave_carrot" }
             ]
           }
         ]
@@ -108,6 +98,42 @@
               { "itemId": "void_essence" }
             ]
           }
+        ]
+      },
+      {
+        "id": "pantry",
+        "name": "Pantry",
+        "bundles": [
+          { "id": "spring_crops_bundle", "name": " Spring Crops Bundle" },
+          { "id": "summer_crops_bundle", "name": "Summer Crops Bundle" },
+          { "id": "fall_crops_bundle", "name": "Fall Crops Bundle" },
+          { "id": "quality_crops_bundle", "name": "Quality Crops Bundle" },
+          { "id": "animal_bundle", "name": " Animal Bundle" },
+          { "id": "artisan_bundle", "name": " Artisan Bundle" }
+        ]
+      },
+      {
+        "id": "fish_tank",
+        "name": "Fish Tank",
+        "bundles": [
+          { "id": "river_fish_bundle", "name": "River Fish Bundle" },
+          { "id": "new_bundle", "name": "New Bundle" },
+          { "id": "lake_fish_bundle", "name": "Lake Fish Bundle" },
+          { "id": "ocean_fish_bundle", "name": "Ocean Fish Bundle" },
+          { "id": "night_fishing_bundle", "name": "Night Fishing Bundle" },
+          { "id": "crab_pot_bundle", "name": "Crab Pot Bundle" },
+          { "id": "specialty_fish_bundle", "name": "Specialty Fish Bundle" }
+        ]
+      },
+      {
+        "id": "bulletin_board",
+        "name": "Bulletin Board",
+        "bundles": [
+          { "id": "chef_s_bundle", "name": "Chef's Bundle" },
+          { "id": "dye_bundle", "name": "Dye Bundle" },
+          { "id": "field_research_bundle", "name": "Field Research Bundle" },
+          { "id": "fodder_bundle", "name": "Fodder Bundle" },
+          { "id": "enchanter_s_bundle", "name": "Enchanter's Bundle" }
         ]
       }
     ]

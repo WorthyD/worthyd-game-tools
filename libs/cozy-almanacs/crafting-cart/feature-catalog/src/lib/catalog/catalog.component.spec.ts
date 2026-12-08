@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { CatalogStore } from '@cozy-almanacs/state';
 import { Item } from '@cozy-almanacs/models';
 import { getLocalStorageToken } from '@worthyd/shared/utils/local-storage';
@@ -11,7 +12,7 @@ describe('CatalogComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CatalogComponent],
-      providers: [getLocalStorageToken('TEST-')]
+      providers: [getLocalStorageToken('TEST-'), provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CatalogComponent);
@@ -21,6 +22,19 @@ describe('CatalogComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('links to the catalog editor in dev mode', () => {
+    const link = fixture.nativeElement.querySelector('[data-testid="edit-config-link"]') as HTMLAnchorElement | null;
+    expect(link?.getAttribute('href')).toBe('/crafting-cart/config');
+  });
+
+  it('hides the catalog editor link outside dev mode', () => {
+    const prodFixture = TestBed.createComponent(CatalogComponent);
+    prodFixture.componentInstance.showConfigLink = false;
+    prodFixture.detectChanges();
+
+    expect(prodFixture.nativeElement.querySelector('[data-testid="edit-config-link"]')).toBeNull();
   });
 
   it('shows a links menu next to the name of items that have links', () => {
