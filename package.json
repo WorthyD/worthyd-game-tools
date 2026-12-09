@@ -4,6 +4,7 @@
   "scripts": {
     "start": "nx run destiny-clan-dashboard:serve -- --port=4321",
     "build": "nx run destiny-clan-dashboard:build",
+    "start:steam": "nx run-many -t serve -p steam-achievements-api steam-achievements-web",
     "test": "nx run-many --all --target=test --maxWorkers=1",
     "test:cov": "nx run-many --all --target=test --coverage --maxWorkers=1",
     "watch": "ng build --watch --configuration development",

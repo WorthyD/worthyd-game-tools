@@ -100,6 +100,7 @@ web (or the Nx / Angular CLI MCP servers) for APIs the guides don't cover.
 ```bash
 npm start                                  # DCD dev server on :4321
 npx nx serve cozy-almanacs                 # Cozy Almanacs dev server on :4322
+npm run start:steam                        # Steam proxy API (:3333) + web app (:4323) together
 npx nx serve steam-achievements-api        # Steam proxy API on :3333 (needs STEAM_API_KEY, see its .env.example)
 npx nx serve steam-achievements-web        # Steam tracker web app on :4323, proxies /api to :3333
 npx nx run steam-achievements-desktop:serve-electron   # Steam tracker desktop app (dev server :4325)
