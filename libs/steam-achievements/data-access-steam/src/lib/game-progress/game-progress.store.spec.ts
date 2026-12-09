@@ -104,8 +104,8 @@ describe('GameProgressStore', () => {
 
   it('after the seed, only refreshes games played since they were last checked', async () => {
     cache.data.set(STEAM_ID, [
-      { ...progress(1, 1, 4), checkedAt: 100, rarityChecked: true },
-      { ...progress(2, 2, 4), checkedAt: 100, rarityChecked: true }
+      { ...progress(1, 1, 4), checkedAt: 100, globalRatesChecked: true },
+      { ...progress(2, 2, 4), checkedAt: 100, globalRatesChecked: true }
     ]);
 
     const done = store.sync(STEAM_ID, [game(1, 50), game(2, 150)]);
@@ -210,7 +210,9 @@ describe('GameProgressStore', () => {
       percentComplete: 50,
       hasAchievements: true,
       rarestUnlockedPercent: 4.25,
-      rarityChecked: true
+      globalAveragePercent: (12.5 + 4.25 + 1) / 3,
+      globalMedianPercent: 4.25,
+      globalRatesChecked: true
     });
   });
 

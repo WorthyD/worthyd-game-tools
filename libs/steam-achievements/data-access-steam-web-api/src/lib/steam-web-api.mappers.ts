@@ -89,7 +89,7 @@ export function toPlayerGameAchievements(
 
 /**
  * Counts a player's unlocked achievements for one game. With the game's global unlock rates it also
- * finds the rarest achievement the player has unlocked.
+ * finds the rarest achievement the player has unlocked and the average and median unlock rates.
  */
 export function toGameProgress(
   appId: number,
@@ -116,5 +116,18 @@ export function toGameProgress(
   if (unlockedPercents.length > 0) {
     progress.rarestUnlockedPercent = Math.min(...unlockedPercents);
   }
+  const allPercents = achievements
+    .map((a) => percents.get(a.apiname))
+    .filter((percent): percent is number => percent !== undefined && Number.isFinite(percent));
+  if (allPercents.length > 0) {
+    progress.globalAveragePercent = allPercents.reduce((sum, percent) => sum + percent, 0) / allPercents.length;
+    progress.globalMedianPercent = median(allPercents);
+  }
   return progress;
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }

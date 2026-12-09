@@ -1,6 +1,6 @@
 import { OwnedGame } from '@steam-achievements/models';
 import { CachedGameProgress } from './game-progress-cache';
-import { crawlOrder, needsProgressRefresh } from './game-progress.utils';
+import { crawlOrder, median, needsProgressRefresh } from './game-progress.utils';
 
 const game = (appId: number, lastPlayedAt?: number, playtimeMinutes = 0): OwnedGame => ({
   appId,
@@ -20,7 +20,7 @@ const cached = (checkedAt: number): CachedGameProgress => ({
   totalCount: 2,
   percentComplete: 50,
   checkedAt,
-  rarityChecked: true
+  globalRatesChecked: true
 });
 
 describe('needsProgressRefresh', () => {
@@ -35,10 +35,10 @@ describe('needsProgressRefresh', () => {
   });
 
   it('checks once more a game cached before the rarest unlock was tracked', () => {
-    expect(needsProgressRefresh(game(1, 100), { ...cached(200), rarityChecked: undefined })).toBe(true);
-    expect(needsProgressRefresh(game(1, 100), { ...cached(200), rarityChecked: undefined, unlockedCount: 0 })).toBe(
-      false
-    );
+    expect(needsProgressRefresh(game(1, 100), { ...cached(200), globalRatesChecked: undefined })).toBe(true);
+    expect(
+      needsProgressRefresh(game(1, 100), { ...cached(200), globalRatesChecked: undefined, hasAchievements: false })
+    ).toBe(false);
   });
 });
 
@@ -46,5 +46,12 @@ describe('crawlOrder', () => {
   it('checks recently played games first, then most played', () => {
     const games = [game(1, 10, 5), game(2, 30), game(3, undefined, 900), game(4, undefined, 50)];
     expect(games.sort(crawlOrder).map((g) => g.appId)).toEqual([2, 1, 3, 4]);
+  });
+});
+
+describe('median', () => {
+  it('takes the middle value, or the mean of the two middle values', () => {
+    expect(median([5, 1, 3])).toBe(3);
+    expect(median([4, 1, 3, 10])).toBe(3.5);
   });
 });

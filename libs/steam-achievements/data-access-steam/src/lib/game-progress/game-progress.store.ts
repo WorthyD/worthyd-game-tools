@@ -6,7 +6,7 @@ import { firstValueFrom, timeout } from 'rxjs';
 import { describeSteamApiError } from '../steam-api-error';
 import { SteamAchievementsApiService } from '../steam-achievements-api.service';
 import { CachedGameProgress, GAME_PROGRESS_CACHE } from './game-progress-cache';
-import { crawlOrder, needsProgressRefresh, nowInSeconds } from './game-progress.utils';
+import { crawlOrder, median, needsProgressRefresh, nowInSeconds } from './game-progress.utils';
 
 /** Games checked at once. Keeps the crawl quick without hammering the proxy or Steam's quota. */
 export const PROGRESS_CRAWL_CONCURRENCY = 4;
@@ -96,7 +96,7 @@ export const GameProgressStore = signalStore(
               return;
             }
             succeeded++;
-            record({ ...result, checkedAt: nowInSeconds(), rarityChecked: true });
+            record({ ...result, checkedAt: nowInSeconds(), globalRatesChecked: true });
           } catch (error) {
             if (thisRun !== run) {
               return;
@@ -172,9 +172,9 @@ export const GameProgressStore = signalStore(
           return;
         }
         const { appId, unlockedCount, totalCount, percentComplete } = details;
-        const unlockedPercents = details.achievements
-          .filter((a) => a.achieved && a.globalPercent !== undefined)
-          .map((a) => a.globalPercent as number);
+        const rated = details.achievements.filter((a) => a.globalPercent !== undefined);
+        const allPercents = rated.map((a) => a.globalPercent as number);
+        const unlockedPercents = rated.filter((a) => a.achieved).map((a) => a.globalPercent as number);
         upsert([
           {
             appId,
@@ -183,8 +183,13 @@ export const GameProgressStore = signalStore(
             totalCount,
             percentComplete,
             rarestUnlockedPercent: unlockedPercents.length > 0 ? Math.min(...unlockedPercents) : undefined,
+            globalAveragePercent:
+              allPercents.length > 0
+                ? allPercents.reduce((sum, percent) => sum + percent, 0) / allPercents.length
+                : undefined,
+            globalMedianPercent: allPercents.length > 0 ? median(allPercents) : undefined,
             checkedAt: nowInSeconds(),
-            rarityChecked: true
+            globalRatesChecked: true
           }
         ]);
         void persist(details.steamId);

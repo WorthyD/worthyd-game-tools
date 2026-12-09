@@ -175,18 +175,40 @@ describe('SteamWebApiClient', () => {
           })
       });
 
-      await expect(client.getPlayerGameProgress(STEAM_ID, 400)).resolves.toMatchObject({ rarestUnlockedPercent: 3.2 });
+      const result = await client.getPlayerGameProgress(STEAM_ID, 400);
+      expect(result.rarestUnlockedPercent).toBe(3.2);
+      expect(result.globalAveragePercent).toBeCloseTo((40.5 + 3.2 + 0.1) / 3);
+      expect(result.globalMedianPercent).toBe(3.2);
       expect(calls[1].searchParams.get('key')).toBeNull();
     });
 
-    it('skips the global unlock rates when nothing is unlocked', async () => {
-      const { client, calls } = clientWith({
+    it('has global unlock rates but no rarest unlock when nothing is unlocked', async () => {
+      const { client } = clientWith({
         GetPlayerAchievements: () =>
-          jsonResponse({ playerstats: { success: true, achievements: [{ apiname: 'A', achieved: 0, unlocktime: 0 }] } })
+          jsonResponse({
+            playerstats: {
+              success: true,
+              achievements: [
+                { apiname: 'A', achieved: 0, unlocktime: 0 },
+                { apiname: 'B', achieved: 0, unlocktime: 0 }
+              ]
+            }
+          }),
+        GetGlobalAchievementPercentagesForApp: () =>
+          jsonResponse({
+            achievementpercentages: {
+              achievements: [
+                { name: 'A', percent: 10 },
+                { name: 'B', percent: 30 }
+              ]
+            }
+          })
       });
 
-      await expect(client.getPlayerGameProgress(STEAM_ID, 400)).resolves.toMatchObject({ unlockedCount: 0 });
-      expect(calls).toHaveLength(1);
+      const result = await client.getPlayerGameProgress(STEAM_ID, 400);
+      expect(result.rarestUnlockedPercent).toBeUndefined();
+      expect(result.globalAveragePercent).toBe(20);
+      expect(result.globalMedianPercent).toBe(20);
     });
 
     it('reports a game without stats as having no achievements', async () => {

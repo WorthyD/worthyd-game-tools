@@ -130,10 +130,10 @@ export class SteamWebApiClient {
         steamid: steamId,
         appid: String(appId)
       });
-      const unlocked = (player.playerstats.achievements ?? []).some((a) => a.achieved === 1);
-      // Global unlock rates need no key; only fetched when there's an unlocked achievement to rank,
-      // and a failure there still leaves the counts.
-      const global = unlocked
+      const hasAchievements = (player.playerstats.achievements ?? []).length > 0;
+      // Global unlock rates need no key; only fetched for games with achievements, and a failure
+      // there still leaves the counts.
+      const global = hasAchievements
         ? await this.get<RawGlobalAchievementPercentagesResponse>(
             'ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2',
             { gameid: String(appId) },

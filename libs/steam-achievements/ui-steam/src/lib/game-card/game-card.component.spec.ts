@@ -44,6 +44,36 @@ describe('GameCardComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('3 of 4 achievements');
   });
 
+  it('shows the global unlock stats and the rarest unlock', () => {
+    fixture.componentRef.setInput('progress', {
+      appId: 440,
+      hasAchievements: true,
+      unlockedCount: 3,
+      totalCount: 4,
+      percentComplete: 75,
+      globalAveragePercent: 23.46,
+      globalMedianPercent: 15,
+      rarestUnlockedPercent: 0.384
+    });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).querySelector('.global')?.textContent ?? '';
+    expect(text).toContain('23.5%');
+    expect(text).toContain('15%');
+    expect(text).toContain('0.38%');
+  });
+
+  it('leaves out the global stats until they are known', () => {
+    fixture.componentRef.setInput('progress', {
+      appId: 440,
+      hasAchievements: true,
+      unlockedCount: 3,
+      totalCount: 4,
+      percentComplete: 75
+    });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.global')).toBeNull();
+  });
+
   it('says when a game has no achievements', () => {
     fixture.componentRef.setInput('progress', {
       appId: 440,

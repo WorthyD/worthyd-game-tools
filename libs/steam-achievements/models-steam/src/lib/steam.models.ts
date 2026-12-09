@@ -76,6 +76,13 @@ export interface GameProgress {
    */
   rarestUnlockedPercent?: number;
   /**
+   * Mean of the game's global unlock rates, 0 to 100: how much of the game the average player has
+   * completed. Missing when Steam's global rates were unavailable.
+   */
+  globalAveragePercent?: number;
+  /** Median of the game's global unlock rates, 0 to 100. */
+  globalMedianPercent?: number;
+  /**
    * True when Steam refused this game's achievements for the player (HTTP 403), for example a game
    * that is no longer in their library. Treated like a game without achievements.
    */
