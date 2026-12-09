@@ -145,7 +145,9 @@ describe('SteamWebApiClient', () => {
         hasAchievements: true,
         unlockedCount: 2,
         totalCount: 3,
-        percentComplete: 67
+        percentComplete: 67,
+        // The global rates request failed (no route), but it was made.
+        globalRatesFetched: true
       });
       expect(calls).toHaveLength(2);
     });

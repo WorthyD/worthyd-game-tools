@@ -85,6 +85,11 @@ export interface GameProgress {
   /** Global unlock rate of the game's rarest achievement, 0 to 100, whether or not the player has it. */
   globalRarestPercent?: number;
   /**
+   * True once the proxy has asked Steam for the game's global unlock rates, even if Steam had none.
+   * Cached progress without it is checked once more; with it, the game waits until it's played again.
+   */
+  globalRatesFetched?: boolean;
+  /**
    * True when Steam refused this game's achievements for the player (HTTP 403), for example a game
    * that is no longer in their library. Treated like a game without achievements.
    */

@@ -102,10 +102,25 @@ describe('GameProgressStore', () => {
     ).toEqual([1, 2, 3]);
   });
 
+  it('makes no requests on a reload after the seed, even for games Steam had no global rates for', async () => {
+    const seeded = store.sync(STEAM_ID, [game(1, 10), game(2, 20)]);
+    await settle();
+    http.expectOne(url(1)).flush({ ...progress(1, 1, 4), globalRatesFetched: true, globalRarestPercent: 3 });
+    http.expectOne(url(2)).flush({ ...progress(2, 2, 4), globalRatesFetched: true });
+    await seeded;
+
+    store.reset();
+    await store.sync(STEAM_ID, [game(1, 10), game(2, 20)]);
+
+    http.expectNone(() => true);
+    expect(store.total()).toBe(0);
+    expect(store.progress()[1]).toMatchObject({ globalRarestPercent: 3 });
+  });
+
   it('after the seed, only refreshes games played since they were last checked', async () => {
     cache.data.set(STEAM_ID, [
-      { ...progress(1, 1, 4), checkedAt: 100, globalRarestPercent: 2 },
-      { ...progress(2, 2, 4), checkedAt: 100, globalRarestPercent: 2 }
+      { ...progress(1, 1, 4), checkedAt: 100, globalRatesFetched: true },
+      { ...progress(2, 2, 4), checkedAt: 100, globalRatesFetched: true }
     ]);
 
     const done = store.sync(STEAM_ID, [game(1, 50), game(2, 150)]);
@@ -212,7 +227,8 @@ describe('GameProgressStore', () => {
       rarestUnlockedPercent: 4.25,
       globalAveragePercent: (12.5 + 4.25 + 1) / 3,
       globalMedianPercent: 4.25,
-      globalRarestPercent: 1
+      globalRarestPercent: 1,
+      globalRatesFetched: true
     });
   });
 

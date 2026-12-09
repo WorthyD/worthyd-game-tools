@@ -9,8 +9,9 @@ export function needsProgressRefresh(game: OwnedGame, cached: CachedGameProgress
   if (!cached) {
     return true;
   }
-  // Global unlock rates missing (cached before they were tracked, or Steam didn't return them).
-  if (cached.hasAchievements && cached.globalRarestPercent === undefined) {
+  // Cached before the proxy fetched global unlock rates: check once more. A game Steam had no global
+  // rates for is marked fetched too, so it isn't re-checked on every visit.
+  if (cached.hasAchievements && !cached.globalRatesFetched) {
     return true;
   }
   return (game.lastPlayedAt ?? 0) > cached.checkedAt;

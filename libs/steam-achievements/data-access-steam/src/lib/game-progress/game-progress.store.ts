@@ -189,6 +189,7 @@ export const GameProgressStore = signalStore(
                 : undefined,
             globalMedianPercent: allPercents.length > 0 ? median(allPercents) : undefined,
             globalRarestPercent: allPercents.length > 0 ? Math.min(...allPercents) : undefined,
+            globalRatesFetched: true,
             checkedAt: nowInSeconds()
           }
         ]);

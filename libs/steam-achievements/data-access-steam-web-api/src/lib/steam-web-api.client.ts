@@ -140,7 +140,8 @@ export class SteamWebApiClient {
             false
           ).catch(() => undefined)
         : undefined;
-      return toGameProgress(appId, player, global);
+      const progress = toGameProgress(appId, player, global);
+      return hasAchievements ? { ...progress, globalRatesFetched: true } : progress;
     } catch (error) {
       // Steam answers 400 "Requested app has no stats" for games without achievements.
       if (error instanceof SteamWebApiError && error.status === 400) {

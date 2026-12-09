@@ -20,7 +20,7 @@ const cached = (checkedAt: number): CachedGameProgress => ({
   totalCount: 2,
   percentComplete: 50,
   checkedAt,
-  globalRarestPercent: 1.5
+  globalRatesFetched: true
 });
 
 describe('needsProgressRefresh', () => {
@@ -34,11 +34,15 @@ describe('needsProgressRefresh', () => {
     expect(needsProgressRefresh(game(1, undefined), cached(200))).toBe(false);
   });
 
-  it('checks again a game cached without its global unlock rates', () => {
-    expect(needsProgressRefresh(game(1, 100), { ...cached(200), globalRarestPercent: undefined })).toBe(true);
+  it('checks once more a game cached before global unlock rates were fetched', () => {
+    expect(needsProgressRefresh(game(1, 100), { ...cached(200), globalRatesFetched: undefined })).toBe(true);
     expect(
-      needsProgressRefresh(game(1, 100), { ...cached(200), globalRarestPercent: undefined, hasAchievements: false })
+      needsProgressRefresh(game(1, 100), { ...cached(200), globalRatesFetched: undefined, hasAchievements: false })
     ).toBe(false);
+  });
+
+  it('does not re-check a game Steam had no global unlock rates for', () => {
+    expect(needsProgressRefresh(game(1, 100), { ...cached(200), globalRarestPercent: undefined })).toBe(false);
   });
 });
 
