@@ -34,7 +34,7 @@ Crafting Cart almanac at `/crafting-cart`: `@cozy-almanacs/crafting-cart/...`).
 **Installed versions** (check `package.json` before relying on newer APIs): Angular 22.1,
 Angular Material/CDK 22.1 (M3 theming), NgRx 22 (Store, Effects, Entity, SignalStore,
 ComponentStore), Tailwind 4, Jest 30 + `jest-preset-angular` 17, Cypress 16, Storybook 10,
-TypeScript 6.0, Node 22 (`.nvmrc`), npm.
+TypeScript 6.0, Node 24 LTS (`.nvmrc`), npm.
 
 **Important realities of this codebase:**
 
