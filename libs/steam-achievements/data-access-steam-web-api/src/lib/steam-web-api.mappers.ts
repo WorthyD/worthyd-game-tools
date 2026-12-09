@@ -122,6 +122,7 @@ export function toGameProgress(
   if (allPercents.length > 0) {
     progress.globalAveragePercent = allPercents.reduce((sum, percent) => sum + percent, 0) / allPercents.length;
     progress.globalMedianPercent = median(allPercents);
+    progress.globalRarestPercent = Math.min(...allPercents);
   }
   return progress;
 }

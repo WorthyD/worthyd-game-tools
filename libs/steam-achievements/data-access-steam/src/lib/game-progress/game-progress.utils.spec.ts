@@ -20,7 +20,7 @@ const cached = (checkedAt: number): CachedGameProgress => ({
   totalCount: 2,
   percentComplete: 50,
   checkedAt,
-  globalRatesChecked: true
+  globalRarestPercent: 1.5
 });
 
 describe('needsProgressRefresh', () => {
@@ -34,10 +34,10 @@ describe('needsProgressRefresh', () => {
     expect(needsProgressRefresh(game(1, undefined), cached(200))).toBe(false);
   });
 
-  it('checks once more a game cached before the rarest unlock was tracked', () => {
-    expect(needsProgressRefresh(game(1, 100), { ...cached(200), globalRatesChecked: undefined })).toBe(true);
+  it('checks again a game cached without its global unlock rates', () => {
+    expect(needsProgressRefresh(game(1, 100), { ...cached(200), globalRarestPercent: undefined })).toBe(true);
     expect(
-      needsProgressRefresh(game(1, 100), { ...cached(200), globalRatesChecked: undefined, hasAchievements: false })
+      needsProgressRefresh(game(1, 100), { ...cached(200), globalRarestPercent: undefined, hasAchievements: false })
     ).toBe(false);
   });
 });

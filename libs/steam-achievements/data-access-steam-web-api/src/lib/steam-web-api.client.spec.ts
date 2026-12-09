@@ -179,6 +179,7 @@ describe('SteamWebApiClient', () => {
       expect(result.rarestUnlockedPercent).toBe(3.2);
       expect(result.globalAveragePercent).toBeCloseTo((40.5 + 3.2 + 0.1) / 3);
       expect(result.globalMedianPercent).toBe(3.2);
+      expect(result.globalRarestPercent).toBe(0.1);
       expect(calls[1].searchParams.get('key')).toBeNull();
     });
 

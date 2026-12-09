@@ -7,7 +7,7 @@ import { PlaytimePipe } from '../playtime/playtime.pipe';
 
 /**
  * A game in the library: header art, name, playtime and, once known, achievement progress with the
- * game's global unlock stats (average and median unlock rate, and the player's rarest unlock).
+ * game's global unlock stats (average, median and rarest unlock rate).
  * Wrap it in a link to make it navigable.
  */
 @Component({
@@ -29,30 +29,24 @@ import { PlaytimePipe } from '../playtime/playtime.pipe';
         @if (progress(); as p) {
           @if (p.hasAchievements) {
             <lib-achievement-progress [unlocked]="p.unlockedCount" [total]="p.totalCount" />
-            @if (p.globalAveragePercent !== undefined || p.rarestUnlockedPercent !== undefined) {
+            @if (p.globalAveragePercent !== undefined) {
               <dl class="global">
-                @if (p.globalAveragePercent !== undefined) {
-                  <div title="Average share of players who unlocked each achievement">
-                    <dt>Global avg</dt>
-                    <dd>{{ p.globalAveragePercent | number: '1.0-1' }}%</dd>
-                  </div>
-                }
+                <div title="Average share of players who unlocked each achievement">
+                  <dt>Global avg</dt>
+                  <dd>{{ p.globalAveragePercent | number: '1.0-1' }}%</dd>
+                </div>
                 @if (p.globalMedianPercent !== undefined) {
                   <div title="Median share of players who unlocked each achievement">
                     <dt>Median</dt>
                     <dd>{{ p.globalMedianPercent | number: '1.0-1' }}%</dd>
                   </div>
                 }
-                <div title="Share of players who unlocked the rarest achievement you have">
-                  <dt>Your rarest</dt>
-                  <dd>
-                    @if (p.rarestUnlockedPercent !== undefined) {
-                      {{ p.rarestUnlockedPercent | number: '1.0-2' }}%
-                    } @else {
-                      —
-                    }
-                  </dd>
-                </div>
+                @if (p.globalRarestPercent !== undefined) {
+                  <div title="Share of players who unlocked the game's rarest achievement">
+                    <dt>Rarest</dt>
+                    <dd>{{ p.globalRarestPercent | number: '1.0-2' }}%</dd>
+                  </div>
+                }
               </dl>
             }
           } @else if (p.unavailable) {

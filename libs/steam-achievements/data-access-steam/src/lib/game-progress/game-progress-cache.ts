@@ -5,11 +5,6 @@ import { createStore, del, get, set, UseStore } from 'idb-keyval';
 /** Progress for one game, plus when it was checked (unix seconds) so it can be refreshed after play. */
 export interface CachedGameProgress extends GameProgress {
   checkedAt: number;
-  /**
-   * Set once the check also asked for the game's global unlock rates (rarest unlock, average and
-   * median). Progress cached before that existed is checked once more.
-   */
-  globalRatesChecked?: boolean;
 }
 
 /** Where crawled progress is kept between visits. */

@@ -96,7 +96,7 @@ export const GameProgressStore = signalStore(
               return;
             }
             succeeded++;
-            record({ ...result, checkedAt: nowInSeconds(), globalRatesChecked: true });
+            record({ ...result, checkedAt: nowInSeconds() });
           } catch (error) {
             if (thisRun !== run) {
               return;
@@ -188,8 +188,8 @@ export const GameProgressStore = signalStore(
                 ? allPercents.reduce((sum, percent) => sum + percent, 0) / allPercents.length
                 : undefined,
             globalMedianPercent: allPercents.length > 0 ? median(allPercents) : undefined,
-            checkedAt: nowInSeconds(),
-            globalRatesChecked: true
+            globalRarestPercent: allPercents.length > 0 ? Math.min(...allPercents) : undefined,
+            checkedAt: nowInSeconds()
           }
         ]);
         void persist(details.steamId);

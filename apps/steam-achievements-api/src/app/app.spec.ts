@@ -67,6 +67,7 @@ describe('steam-achievements-api', () => {
     steam.getPlayerGameProgress.mockResolvedValue(progress);
     const res = await fetch(`${baseUrl}/players/${STEAM_ID}/games/400/progress`);
     expect(await res.json()).toEqual(progress);
+    expect(res.headers.get('cache-control')).toBe('no-store');
     expect(steam.getPlayerGameProgress).toHaveBeenCalledWith(STEAM_ID, 400);
   });
 

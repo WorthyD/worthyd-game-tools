@@ -56,7 +56,10 @@ export function createApp({ steam, corsOrigins }: AppOptions): express.Express {
   });
 
   api.get('/players/:steamId/games/:appId/progress', async (req, res) => {
-    cache(res).json(await steam.getPlayerGameProgress(req.params['steamId'], Number(req.params['appId'])));
+    // Not cached: the crawler only asks when it needs fresh numbers (a game was just played).
+    res
+      .set('Cache-Control', 'no-store')
+      .json(await steam.getPlayerGameProgress(req.params['steamId'], Number(req.params['appId'])));
   });
 
   app.use('/api', api);
