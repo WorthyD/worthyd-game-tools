@@ -27,6 +27,8 @@ import { PlaytimePipe } from '../playtime/playtime.pipe';
         @if (progress(); as p) {
           @if (p.hasAchievements) {
             <lib-achievement-progress [unlocked]="p.unlockedCount" [total]="p.totalCount" />
+          } @else if (p.unavailable) {
+            <span class="muted">Achievements unavailable</span>
           } @else {
             <span class="muted">No achievements</span>
           }

@@ -55,4 +55,17 @@ describe('GameCardComponent', () => {
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('No achievements');
   });
+
+  it('says when Steam refused the game', () => {
+    fixture.componentRef.setInput('progress', {
+      appId: 440,
+      hasAchievements: false,
+      unavailable: true,
+      unlockedCount: 0,
+      totalCount: 0,
+      percentComplete: 0
+    });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Achievements unavailable');
+  });
 });

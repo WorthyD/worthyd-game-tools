@@ -70,6 +70,11 @@ export interface GameProgress {
   totalCount: number;
   /** Whole-number percentage, 0 to 100. */
   percentComplete: number;
+  /**
+   * True when Steam refused this game's achievements for the player (HTTP 403), for example a game
+   * that is no longer in their library. Treated like a game without achievements.
+   */
+  unavailable?: boolean;
 }
 
 /** Error body the proxy API returns for any failed request. */

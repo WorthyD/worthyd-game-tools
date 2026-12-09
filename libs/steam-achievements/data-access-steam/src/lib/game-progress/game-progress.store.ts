@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { GameProgress, OwnedGame, PlayerGameAchievements } from '@steam-achievements/models';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { describeSteamApiError } from '../steam-api-error';
 import { SteamAchievementsApiService } from '../steam-achievements-api.service';
 import { CachedGameProgress, GAME_PROGRESS_CACHE } from './game-progress-cache';
@@ -12,6 +12,14 @@ import { crawlOrder, needsProgressRefresh, nowInSeconds } from './game-progress.
 export const PROGRESS_CRAWL_CONCURRENCY = 4;
 /** Results written to the cache in batches, so a long crawl isn't one write per game. */
 const SAVE_EVERY = 10;
+/** A request that takes longer than this is counted as failed, so one slow game can't stall the crawl. */
+export const PROGRESS_REQUEST_TIMEOUT_MS = 15_000;
+/**
+ * Steam answers 403 for a single game the player can't see (e.g. no longer in their library), and for
+ * every game when the profile's game details are private. This many 403s before any success means
+ * the profile is private, so the crawl stops.
+ */
+const PRIVATE_PROFILE_403S = 5;
 
 export type ProgressSyncStatus = 'idle' | 'loading' | 'crawling' | 'done';
 
@@ -65,29 +73,49 @@ export const GameProgressStore = signalStore(
     async function crawl(thisRun: number, steamId: string, queue: OwnedGame[]): Promise<void> {
       let unsaved = 0;
       let stop = false;
+      let succeeded = 0;
+      let forbidden = 0;
       const next = () => queue.shift();
+
+      function record(entry: CachedGameProgress): void {
+        upsert([entry]);
+        if (++unsaved >= SAVE_EVERY) {
+          unsaved = 0;
+          void persist(steamId);
+        }
+      }
 
       async function worker(): Promise<void> {
         for (let game = next(); game && !stop && thisRun === run; game = next()) {
           try {
-            const result = await firstValueFrom(api.getGameProgress(steamId, game.appId));
+            const result = await firstValueFrom(
+              api.getGameProgress(steamId, game.appId).pipe(timeout(PROGRESS_REQUEST_TIMEOUT_MS))
+            );
             if (thisRun !== run) {
               return;
             }
-            upsert([{ ...result, checkedAt: nowInSeconds() }]);
-            if (++unsaved >= SAVE_EVERY) {
-              unsaved = 0;
-              void persist(steamId);
-            }
+            succeeded++;
+            record({ ...result, checkedAt: nowInSeconds() });
           } catch (error) {
             if (thisRun !== run) {
               return;
             }
-            patchState(store, { failed: store.failed() + 1 });
-            // A private profile or an exhausted quota fails every game: stop instead of trying them all.
-            if (error instanceof HttpErrorResponse && [403, 502, 503].includes(error.status)) {
-              stop = true;
-              patchState(store, { error: describeSteamApiError(error) });
+            const status = error instanceof HttpErrorResponse ? error.status : 0;
+            if (status === 403) {
+              // Cache it as unavailable so it isn't retried until the game is played again.
+              record({ ...noAchievements(game.appId, nowInSeconds()), unavailable: true });
+              if (++forbidden >= PRIVATE_PROFILE_403S && succeeded === 0) {
+                stop = true;
+                patchState(store, { error: describeSteamApiError(error) });
+              }
+            } else {
+              // Not cached, so it's retried on the next visit.
+              patchState(store, { failed: store.failed() + 1 });
+              // A bad key or an exhausted quota fails every game: stop instead of trying them all.
+              if (status === 502 || status === 503) {
+                stop = true;
+                patchState(store, { error: describeSteamApiError(error) });
+              }
             }
           } finally {
             if (thisRun === run) {

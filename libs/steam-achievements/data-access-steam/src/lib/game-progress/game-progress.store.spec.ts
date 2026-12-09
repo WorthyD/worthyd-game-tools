@@ -108,18 +108,51 @@ describe('GameProgressStore', () => {
     expect(store.progress()[2].percentComplete).toBe(100);
   });
 
-  it('stops crawling when the profile turns out to be private', async () => {
-    const done = store.sync(STEAM_ID, [game(1, 30), game(2, 20), game(3, 10), game(4, 5), game(5, 1)]);
+  const forbid = (req: { flush: (body: unknown, opts: { status: number; statusText: string }) => void }) =>
+    req.flush({ status: 403, message: 'This Steam profile is private.' }, { status: 403, statusText: 'Forbidden' });
+
+  it('skips a game Steam refuses, caches it as unavailable, and keeps going', async () => {
+    const done = store.sync(STEAM_ID, [game(1, 30), game(2, 20)]);
     await settle();
 
-    for (const req of http.match((r) => r.url.endsWith('/progress'))) {
-      req.flush({ status: 403, message: 'This Steam profile is private.' }, { status: 403, statusText: 'Forbidden' });
+    forbid(http.expectOne(url(1)));
+    http.expectOne(url(2)).flush(progress(2, 1, 2));
+    await done;
+
+    expect(store.error()).toBeNull();
+    expect(store.status()).toBe('done');
+    expect(store.progress()[1]).toMatchObject({ unavailable: true, hasAchievements: false, checkedAt: NOW });
+    expect(store.progress()[2].percentComplete).toBe(50);
+    expect(cache.data.get(STEAM_ID)?.find((p) => p.appId === 1)?.unavailable).toBe(true);
+  });
+
+  it('keeps going past a failed request without caching it', async () => {
+    const done = store.sync(STEAM_ID, [game(1, 30), game(2, 20)]);
+    await settle();
+
+    http.expectOne(url(1)).flush('boom', { status: 500, statusText: 'Server Error' });
+    http.expectOne(url(2)).flush(progress(2, 1, 2));
+    await done;
+
+    expect(store.failed()).toBe(1);
+    expect(store.progress()[1]).toBeUndefined();
+    expect(store.status()).toBe('done');
+  });
+
+  it('stops when every game is refused, because the profile is private', async () => {
+    const games = Array.from({ length: 10 }, (_, i) => game(i + 1, 100 - i));
+    const done = store.sync(STEAM_ID, games);
+    await settle();
+
+    for (let round = 0; round < 2; round++) {
+      http.match((r) => r.url.endsWith('/progress')).forEach(forbid);
+      await settle();
     }
     await done;
 
     expect(store.error()).toBe('This Steam profile is private.');
     expect(store.status()).toBe('done');
-    http.expectNone(url(5));
+    http.expectNone(url(10));
   });
 
   it('records progress from a full achievement list', async () => {
