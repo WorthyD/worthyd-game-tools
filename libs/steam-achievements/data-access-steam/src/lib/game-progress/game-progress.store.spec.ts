@@ -126,7 +126,7 @@ describe('GameProgressStore', () => {
     expect(cache.data.get(STEAM_ID)?.find((p) => p.appId === 1)?.unavailable).toBe(true);
   });
 
-  it.each([500, 502])('keeps going past a %s for one game without caching it', async (status) => {
+  it.each([500, 502])('caches a game that fails with %s as unavailable and keeps going', async (status) => {
     const done = store.sync(STEAM_ID, [game(1, 30), game(2, 20)]);
     await settle();
 
@@ -137,8 +137,16 @@ describe('GameProgressStore', () => {
     await done;
 
     expect(store.failed()).toBe(1);
-    expect(store.progress()[1]).toBeUndefined();
+    expect(store.error()).toBeNull();
+    expect(store.progress()[1]).toMatchObject({ unavailable: true, hasAchievements: false });
     expect(store.status()).toBe('done');
+  });
+
+  it('does not retry a game that failed before until it is played again', async () => {
+    cache.data.set(STEAM_ID, [{ ...progress(1, 0, 0), unavailable: true, checkedAt: 100 }]);
+    await store.sync(STEAM_ID, [game(1, 50)]);
+    http.expectNone(url(1));
+    expect(store.progress()[1].unavailable).toBe(true);
   });
 
   it('stops when every game is refused, because the profile is private', async () => {

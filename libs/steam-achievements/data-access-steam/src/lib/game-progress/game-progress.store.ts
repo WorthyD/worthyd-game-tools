@@ -18,7 +18,7 @@ export const PROGRESS_REQUEST_TIMEOUT_MS = 15_000;
  * Steam can refuse (403) or fail (5xx, which the proxy answers as 502) for a single game, e.g. one no
  * longer in the player's library, and it refuses every game when the profile's game details are
  * private or the key is bad. This many failures before any success means nothing will work, so the
- * crawl stops; failures after a success are skipped.
+ * crawl stops; failures after a success just mark that game unavailable.
  */
 const FAILURES_BEFORE_GIVING_UP = 5;
 
@@ -102,13 +102,10 @@ export const GameProgressStore = signalStore(
               return;
             }
             const status = error instanceof HttpErrorResponse ? error.status : 0;
-            if (status === 403) {
-              // Cache it as unavailable so it isn't retried until the game is played again.
-              record({ ...noAchievements(game.appId, nowInSeconds()), unavailable: true });
-            } else {
-              // Not cached, so it's retried on the next visit.
-              patchState(store, { failed: store.failed() + 1 });
-            }
+            // Any failure (refused, Steam error, timeout) is cached as unavailable, so the game isn't
+            // retried until it's played again.
+            record({ ...noAchievements(game.appId, nowInSeconds()), unavailable: true });
+            patchState(store, { failed: store.failed() + 1 });
             // 503 means Steam is rate limiting: every further request would fail too.
             if (status === 503 || (++failures >= FAILURES_BEFORE_GIVING_UP && succeeded === 0)) {
               stop = true;
