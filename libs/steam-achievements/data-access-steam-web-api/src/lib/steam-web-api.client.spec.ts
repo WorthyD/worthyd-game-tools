@@ -147,6 +147,45 @@ describe('SteamWebApiClient', () => {
         totalCount: 3,
         percentComplete: 67
       });
+      expect(calls).toHaveLength(2);
+    });
+
+    it('finds the rarest unlocked achievement from the global unlock rates', async () => {
+      const { client, calls } = clientWith({
+        GetPlayerAchievements: () =>
+          jsonResponse({
+            playerstats: {
+              success: true,
+              achievements: [
+                { apiname: 'A', achieved: 1, unlocktime: 1 },
+                { apiname: 'B', achieved: 1, unlocktime: 2 },
+                { apiname: 'C', achieved: 0, unlocktime: 0 }
+              ]
+            }
+          }),
+        GetGlobalAchievementPercentagesForApp: () =>
+          jsonResponse({
+            achievementpercentages: {
+              achievements: [
+                { name: 'A', percent: '40.5' },
+                { name: 'B', percent: 3.2 },
+                { name: 'C', percent: 0.1 }
+              ]
+            }
+          })
+      });
+
+      await expect(client.getPlayerGameProgress(STEAM_ID, 400)).resolves.toMatchObject({ rarestUnlockedPercent: 3.2 });
+      expect(calls[1].searchParams.get('key')).toBeNull();
+    });
+
+    it('skips the global unlock rates when nothing is unlocked', async () => {
+      const { client, calls } = clientWith({
+        GetPlayerAchievements: () =>
+          jsonResponse({ playerstats: { success: true, achievements: [{ apiname: 'A', achieved: 0, unlocktime: 0 }] } })
+      });
+
+      await expect(client.getPlayerGameProgress(STEAM_ID, 400)).resolves.toMatchObject({ unlockedCount: 0 });
       expect(calls).toHaveLength(1);
     });
 

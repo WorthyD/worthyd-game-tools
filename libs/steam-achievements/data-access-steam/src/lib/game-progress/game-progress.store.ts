@@ -96,7 +96,7 @@ export const GameProgressStore = signalStore(
               return;
             }
             succeeded++;
-            record({ ...result, checkedAt: nowInSeconds() });
+            record({ ...result, checkedAt: nowInSeconds(), rarityChecked: true });
           } catch (error) {
             if (thisRun !== run) {
               return;
@@ -172,6 +172,9 @@ export const GameProgressStore = signalStore(
           return;
         }
         const { appId, unlockedCount, totalCount, percentComplete } = details;
+        const unlockedPercents = details.achievements
+          .filter((a) => a.achieved && a.globalPercent !== undefined)
+          .map((a) => a.globalPercent as number);
         upsert([
           {
             appId,
@@ -179,7 +182,9 @@ export const GameProgressStore = signalStore(
             unlockedCount,
             totalCount,
             percentComplete,
-            checkedAt: nowInSeconds()
+            rarestUnlockedPercent: unlockedPercents.length > 0 ? Math.min(...unlockedPercents) : undefined,
+            checkedAt: nowInSeconds(),
+            rarityChecked: true
           }
         ]);
         void persist(details.steamId);

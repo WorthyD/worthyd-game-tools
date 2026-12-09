@@ -15,7 +15,8 @@ import {
   SteamProfileStore
 } from '@steam-achievements/data-access';
 import { GameProgress, OwnedGame } from '@steam-achievements/models';
-import { GameCardComponent } from '@steam-achievements/ui';
+import { GameCardComponent, LibraryStatsComponent } from '@steam-achievements/ui';
+import { libraryStats } from './library-stats';
 
 export type LibrarySort = 'most-played' | 'recent' | 'name' | 'progress';
 
@@ -34,6 +35,7 @@ export interface LibraryFilters {
   imports: [
     FormsModule,
     GameCardComponent,
+    LibraryStatsComponent,
     MatButtonToggleModule,
     MatCheckboxModule,
     MatFormFieldModule,
@@ -69,6 +71,10 @@ export interface LibraryFilters {
       <p class="error" role="status">Couldn't check every game's progress: {{ error }}</p>
     }
 
+    @if (stats(); as stats) {
+      <lib-library-stats class="stats" [stats]="stats" />
+    }
+
     @if (games.isLoading()) {
       <mat-spinner diameter="40" />
     } @else if (games.error()) {
@@ -93,6 +99,9 @@ export interface LibraryFilters {
       gap: 12px;
       align-items: center;
       margin-bottom: 8px;
+    }
+    .stats {
+      margin-bottom: 16px;
     }
     .crawl {
       margin: 8px 0 16px;
@@ -129,6 +138,7 @@ export class LibraryPageComponent {
   });
 
   protected readonly errorMessage = computed(() => describeSteamApiError(this.games.error()));
+  protected readonly stats = computed(() => libraryStats(this.games.value() ?? [], this.progressStore.progress()));
   protected readonly visibleGames = computed(() => {
     const progress = this.progressStore.progress();
     const filters: LibraryFilters = {

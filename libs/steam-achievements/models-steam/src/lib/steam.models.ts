@@ -71,10 +71,30 @@ export interface GameProgress {
   /** Whole-number percentage, 0 to 100. */
   percentComplete: number;
   /**
+   * Global unlock rate (0 to 100) of the rarest achievement the player has unlocked in this game.
+   * Missing when nothing is unlocked or Steam's global rates were unavailable.
+   */
+  rarestUnlockedPercent?: number;
+  /**
    * True when Steam refused this game's achievements for the player (HTTP 403), for example a game
    * that is no longer in their library. Treated like a game without achievements.
    */
   unavailable?: boolean;
+}
+
+/**
+ * Achievement stats across a whole library. Like Steam's own "average game completion rate", the
+ * average and median only count games with at least one achievement unlocked.
+ */
+export interface LibraryStats {
+  /** Games with at least one achievement unlocked: the games the average and median cover. */
+  startedGames: number;
+  /** Mean completion of the started games, 0 to 100 (not rounded). */
+  averagePercent: number;
+  /** Median completion of the started games, 0 to 100 (not rounded). */
+  medianPercent: number;
+  /** The rarest achievement unlocked in any game, by global unlock rate. */
+  rarest?: { appId: number; gameName: string; percent: number };
 }
 
 /** Error body the proxy API returns for any failed request. */

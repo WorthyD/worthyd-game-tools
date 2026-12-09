@@ -19,7 +19,8 @@ const cached = (checkedAt: number): CachedGameProgress => ({
   unlockedCount: 1,
   totalCount: 2,
   percentComplete: 50,
-  checkedAt
+  checkedAt,
+  rarityChecked: true
 });
 
 describe('needsProgressRefresh', () => {
@@ -31,6 +32,13 @@ describe('needsProgressRefresh', () => {
     expect(needsProgressRefresh(game(1, 200), cached(100))).toBe(true);
     expect(needsProgressRefresh(game(1, 100), cached(200))).toBe(false);
     expect(needsProgressRefresh(game(1, undefined), cached(200))).toBe(false);
+  });
+
+  it('checks once more a game cached before the rarest unlock was tracked', () => {
+    expect(needsProgressRefresh(game(1, 100), { ...cached(200), rarityChecked: undefined })).toBe(true);
+    expect(needsProgressRefresh(game(1, 100), { ...cached(200), rarityChecked: undefined, unlockedCount: 0 })).toBe(
+      false
+    );
   });
 });
 

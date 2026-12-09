@@ -130,7 +130,17 @@ export class SteamWebApiClient {
         steamid: steamId,
         appid: String(appId)
       });
-      return toGameProgress(appId, player);
+      const unlocked = (player.playerstats.achievements ?? []).some((a) => a.achieved === 1);
+      // Global unlock rates need no key; only fetched when there's an unlocked achievement to rank,
+      // and a failure there still leaves the counts.
+      const global = unlocked
+        ? await this.get<RawGlobalAchievementPercentagesResponse>(
+            'ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2',
+            { gameid: String(appId) },
+            false
+          ).catch(() => undefined)
+        : undefined;
+      return toGameProgress(appId, player, global);
     } catch (error) {
       // Steam answers 400 "Requested app has no stats" for games without achievements.
       if (error instanceof SteamWebApiError && error.status === 400) {

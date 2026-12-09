@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { GameProgress, OwnedGame } from '@steam-achievements/models';
+import { GameAchievement, GameProgress, OwnedGame } from '@steam-achievements/models';
 import { provideSteamAchievements } from '../steam-achievements.config';
 import { CachedGameProgress, GAME_PROGRESS_CACHE, GameProgressCache } from './game-progress-cache';
 import { GameProgressStore } from './game-progress.store';
@@ -26,6 +26,17 @@ const progress = (appId: number, unlockedCount: number, totalCount: number): Gam
   unlockedCount,
   totalCount,
   percentComplete: totalCount ? Math.round((unlockedCount / totalCount) * 100) : 0
+});
+
+const achievement = (apiName: string, achieved: boolean, globalPercent: number | undefined): GameAchievement => ({
+  apiName,
+  displayName: apiName,
+  description: '',
+  iconUrl: '',
+  iconGrayUrl: '',
+  hidden: false,
+  achieved,
+  globalPercent
 });
 
 class MemoryCache implements GameProgressCache {
@@ -93,8 +104,8 @@ describe('GameProgressStore', () => {
 
   it('after the seed, only refreshes games played since they were last checked', async () => {
     cache.data.set(STEAM_ID, [
-      { ...progress(1, 1, 4), checkedAt: 100 },
-      { ...progress(2, 2, 4), checkedAt: 100 }
+      { ...progress(1, 1, 4), checkedAt: 100, rarityChecked: true },
+      { ...progress(2, 2, 4), checkedAt: 100, rarityChecked: true }
     ]);
 
     const done = store.sync(STEAM_ID, [game(1, 50), game(2, 150)]);
@@ -188,9 +199,19 @@ describe('GameProgressStore', () => {
       unlockedCount: 3,
       totalCount: 6,
       percentComplete: 50,
-      achievements: []
+      achievements: [
+        achievement('A', true, 12.5),
+        achievement('B', true, 4.25),
+        achievement('C', false, 1),
+        achievement('D', true, undefined)
+      ]
     });
-    expect(store.progress()[7]).toMatchObject({ percentComplete: 50, hasAchievements: true });
+    expect(store.progress()[7]).toMatchObject({
+      percentComplete: 50,
+      hasAchievements: true,
+      rarestUnlockedPercent: 4.25,
+      rarityChecked: true
+    });
   });
 
   it('reset stops a running crawl', async () => {

@@ -87,15 +87,34 @@ export function toPlayerGameAchievements(
   };
 }
 
-export function toGameProgress(appId: number, player: RawPlayerAchievementsResponse): GameProgress {
+/**
+ * Counts a player's unlocked achievements for one game. With the game's global unlock rates it also
+ * finds the rarest achievement the player has unlocked.
+ */
+export function toGameProgress(
+  appId: number,
+  player: RawPlayerAchievementsResponse,
+  global?: RawGlobalAchievementPercentagesResponse
+): GameProgress {
   const achievements = player.playerstats.achievements ?? [];
   const totalCount = achievements.length;
-  const unlockedCount = achievements.filter((a) => a.achieved === 1).length;
-  return {
+  const unlocked = achievements.filter((a) => a.achieved === 1);
+  const unlockedCount = unlocked.length;
+  const progress: GameProgress = {
     appId,
     hasAchievements: totalCount > 0,
     unlockedCount,
     totalCount,
     percentComplete: totalCount === 0 ? 0 : Math.round((unlockedCount / totalCount) * 100)
   };
+  const percents = new Map(
+    (global?.achievementpercentages?.achievements ?? []).map((a) => [a.name, Number(a.percent)])
+  );
+  const unlockedPercents = unlocked
+    .map((a) => percents.get(a.apiname))
+    .filter((percent): percent is number => percent !== undefined && Number.isFinite(percent));
+  if (unlockedPercents.length > 0) {
+    progress.rarestUnlockedPercent = Math.min(...unlockedPercents);
+  }
+  return progress;
 }
