@@ -126,11 +126,13 @@ describe('GameProgressStore', () => {
     expect(cache.data.get(STEAM_ID)?.find((p) => p.appId === 1)?.unavailable).toBe(true);
   });
 
-  it('keeps going past a failed request without caching it', async () => {
+  it.each([500, 502])('keeps going past a %s for one game without caching it', async (status) => {
     const done = store.sync(STEAM_ID, [game(1, 30), game(2, 20)]);
     await settle();
 
-    http.expectOne(url(1)).flush('boom', { status: 500, statusText: 'Server Error' });
+    http
+      .expectOne(url(1))
+      .flush({ status, message: 'Steam answered with status 500.' }, { status, statusText: 'Bad Gateway' });
     http.expectOne(url(2)).flush(progress(2, 1, 2));
     await done;
 
@@ -153,6 +155,20 @@ describe('GameProgressStore', () => {
     expect(store.error()).toBe('This Steam profile is private.');
     expect(store.status()).toBe('done');
     http.expectNone(url(10));
+  });
+
+  it('stops at once when Steam is rate limiting', async () => {
+    const done = store.sync(STEAM_ID, [game(1, 30), game(2, 20), game(3, 10), game(4, 5), game(5, 1)]);
+    await settle();
+
+    http
+      .expectOne(url(1))
+      .flush({ status: 503, message: 'Steam is rate limiting requests.' }, { status: 503, statusText: 'Unavailable' });
+    http.match((r) => r.url.endsWith('/progress')).forEach((req) => req.flush(progress(2, 1, 1)));
+    await done;
+
+    expect(store.error()).toBe('Steam is rate limiting requests.');
+    http.expectNone(url(5));
   });
 
   it('records progress from a full achievement list', async () => {

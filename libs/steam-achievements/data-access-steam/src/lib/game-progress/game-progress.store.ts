@@ -15,11 +15,12 @@ const SAVE_EVERY = 10;
 /** A request that takes longer than this is counted as failed, so one slow game can't stall the crawl. */
 export const PROGRESS_REQUEST_TIMEOUT_MS = 15_000;
 /**
- * Steam answers 403 for a single game the player can't see (e.g. no longer in their library), and for
- * every game when the profile's game details are private. This many 403s before any success means
- * the profile is private, so the crawl stops.
+ * Steam can refuse (403) or fail (5xx, which the proxy answers as 502) for a single game, e.g. one no
+ * longer in the player's library, and it refuses every game when the profile's game details are
+ * private or the key is bad. This many failures before any success means nothing will work, so the
+ * crawl stops; failures after a success are skipped.
  */
-const PRIVATE_PROFILE_403S = 5;
+const FAILURES_BEFORE_GIVING_UP = 5;
 
 export type ProgressSyncStatus = 'idle' | 'loading' | 'crawling' | 'done';
 
@@ -74,7 +75,7 @@ export const GameProgressStore = signalStore(
       let unsaved = 0;
       let stop = false;
       let succeeded = 0;
-      let forbidden = 0;
+      let failures = 0;
       const next = () => queue.shift();
 
       function record(entry: CachedGameProgress): void {
@@ -104,18 +105,14 @@ export const GameProgressStore = signalStore(
             if (status === 403) {
               // Cache it as unavailable so it isn't retried until the game is played again.
               record({ ...noAchievements(game.appId, nowInSeconds()), unavailable: true });
-              if (++forbidden >= PRIVATE_PROFILE_403S && succeeded === 0) {
-                stop = true;
-                patchState(store, { error: describeSteamApiError(error) });
-              }
             } else {
               // Not cached, so it's retried on the next visit.
               patchState(store, { failed: store.failed() + 1 });
-              // A bad key or an exhausted quota fails every game: stop instead of trying them all.
-              if (status === 502 || status === 503) {
-                stop = true;
-                patchState(store, { error: describeSteamApiError(error) });
-              }
+            }
+            // 503 means Steam is rate limiting: every further request would fail too.
+            if (status === 503 || (++failures >= FAILURES_BEFORE_GIVING_UP && succeeded === 0)) {
+              stop = true;
+              patchState(store, { error: describeSteamApiError(error) });
             }
           } finally {
             if (thisRun === run) {
