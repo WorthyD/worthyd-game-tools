@@ -36,6 +36,13 @@ describe('steam-achievements-web', () => {
         { apiName: 'B', displayName: 'Fratricide', iconUrl: '', iconGrayUrl: '', hidden: false, achieved: false }
       ]
     });
+    cy.intercept('GET', `/api/players/${STEAM_ID}/games/400/progress`, {
+      appId: 400,
+      hasAchievements: true,
+      unlockedCount: 1,
+      totalCount: 2,
+      percentComplete: 50
+    });
     cy.clearLocalStorage();
   });
 
@@ -46,7 +53,7 @@ describe('steam-achievements-web', () => {
 
     cy.location('pathname').should('eq', '/library');
     cy.contains('Robin');
-    cy.contains('lib-game-card', 'Portal').click();
+    cy.contains('lib-game-card', 'Portal').should('contain', '1 of 2 achievements').click();
 
     cy.location('pathname').should('eq', '/games/400');
     cy.contains('h1', 'Portal');

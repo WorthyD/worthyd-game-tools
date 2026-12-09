@@ -27,4 +27,32 @@ describe('GameCardComponent', () => {
     expect(text).toContain('12.5 hrs played');
     expect(text).toContain('30 min in the last 2 weeks');
   });
+
+  it('says progress is pending until it is known', () => {
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Checking achievements');
+  });
+
+  it('shows achievement progress', () => {
+    fixture.componentRef.setInput('progress', {
+      appId: 440,
+      hasAchievements: true,
+      unlockedCount: 3,
+      totalCount: 4,
+      percentComplete: 75
+    });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('3 of 4 achievements');
+  });
+
+  it('says when a game has no achievements', () => {
+    fixture.componentRef.setInput('progress', {
+      appId: 440,
+      hasAchievements: false,
+      unlockedCount: 0,
+      totalCount: 0,
+      percentComplete: 0
+    });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No achievements');
+  });
 });

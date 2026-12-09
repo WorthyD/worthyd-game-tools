@@ -39,6 +39,9 @@ supports, and a small Express app is enough for a stateless proxy.
 - `@steam-achievements/models` is types only and shared by the API and the clients. The API returns
   these shapes, not raw Steam responses.
 - `@steam-achievements/server/steam-web-api` is server-only (Node); don't import it from Angular code.
+- Per-game achievement progress is crawled in the background by `GameProgressStore` (like DCD's
+  updater services) and cached in IndexedDB through `idb-keyval`, one record per profile. After the
+  first crawl, a game is only re-checked when Steam reports it was played since its last check.
 - Mobile uses Capacitor with Angular Material, not Ionic components. Desktop uses Electron with
   `contextIsolation`, `sandbox` and no `nodeIntegration`; native features go through the preload bridge.
 - Apps keep zone.js ([ADR 0002](0002-keep-zone-js-change-detection.md)) and libs follow

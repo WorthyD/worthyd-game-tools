@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
-import { OwnedGame } from '@steam-achievements/models';
+import { GameProgress, OwnedGame } from '@steam-achievements/models';
+import { AchievementProgressComponent } from '../achievement-progress/achievement-progress.component';
 import { PlaytimePipe } from '../playtime/playtime.pipe';
 
-/** A game in the library: header art, name and playtime. Wrap it in a link to make it navigable. */
+/**
+ * A game in the library: header art, name, playtime and, once known, achievement progress.
+ * Wrap it in a link to make it navigable.
+ */
 @Component({
   selector: 'lib-game-card',
-  imports: [MatCardModule, PlaytimePipe],
+  imports: [AchievementProgressComponent, MatCardModule, PlaytimePipe],
   template: `
     <mat-card appearance="outlined" class="game-card">
       <img mat-card-image [src]="game().headerImageUrl" [alt]="''" loading="lazy" />
@@ -19,6 +23,17 @@ import { PlaytimePipe } from '../playtime/playtime.pipe';
           }
         </mat-card-subtitle>
       </mat-card-header>
+      <mat-card-content>
+        @if (progress(); as p) {
+          @if (p.hasAchievements) {
+            <lib-achievement-progress [unlocked]="p.unlockedCount" [total]="p.totalCount" />
+          } @else {
+            <span class="muted">No achievements</span>
+          }
+        } @else {
+          <span class="muted">Checking achievements…</span>
+        }
+      </mat-card-content>
     </mat-card>
   `,
   styles: `
@@ -29,9 +44,19 @@ import { PlaytimePipe } from '../playtime/playtime.pipe';
       aspect-ratio: 460 / 215;
       object-fit: cover;
     }
+    mat-card-content {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.875rem;
+    }
+    .muted {
+      opacity: 0.7;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GameCardComponent {
   readonly game = input.required<OwnedGame>();
+  /** Achievement progress; undefined while it hasn't been checked yet. */
+  readonly progress = input<GameProgress>();
 }

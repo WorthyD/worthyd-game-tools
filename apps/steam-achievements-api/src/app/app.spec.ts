@@ -11,7 +11,8 @@ function fakeSteam(): jest.Mocked<SteamDataSource> {
     getPlayerSummary: jest.fn(),
     getOwnedGames: jest.fn().mockResolvedValue([]),
     getRecentlyPlayedGames: jest.fn().mockResolvedValue([]),
-    getPlayerGameAchievements: jest.fn()
+    getPlayerGameAchievements: jest.fn(),
+    getPlayerGameProgress: jest.fn()
   };
 }
 
@@ -58,6 +59,15 @@ describe('steam-achievements-api', () => {
     });
     await fetch(`${baseUrl}/players/${STEAM_ID}/games/400/achievements`);
     expect(steam.getPlayerGameAchievements).toHaveBeenCalledWith(STEAM_ID, 400);
+  });
+
+  it('serves per-game progress', async () => {
+    await start();
+    const progress = { appId: 400, hasAchievements: true, unlockedCount: 1, totalCount: 2, percentComplete: 50 };
+    steam.getPlayerGameProgress.mockResolvedValue(progress);
+    const res = await fetch(`${baseUrl}/players/${STEAM_ID}/games/400/progress`);
+    expect(await res.json()).toEqual(progress);
+    expect(steam.getPlayerGameProgress).toHaveBeenCalledWith(STEAM_ID, 400);
   });
 
   it('answers Steam errors with their status and message', async () => {

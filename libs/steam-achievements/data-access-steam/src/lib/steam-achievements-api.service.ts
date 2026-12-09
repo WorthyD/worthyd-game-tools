@@ -1,6 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { OwnedGame, PlayerGameAchievements, ResolvedSteamId, SteamPlayer } from '@steam-achievements/models';
+import {
+  GameProgress,
+  OwnedGame,
+  PlayerGameAchievements,
+  ResolvedSteamId,
+  SteamPlayer
+} from '@steam-achievements/models';
 import { Observable } from 'rxjs';
 import { STEAM_ACHIEVEMENTS_CONFIG } from './steam-achievements.config';
 
@@ -28,5 +34,10 @@ export class SteamAchievementsApiService {
 
   getGameAchievements(steamId: string, appId: number): Observable<PlayerGameAchievements> {
     return this.http.get<PlayerGameAchievements>(`${this.baseUrl}/players/${steamId}/games/${appId}/achievements`);
+  }
+
+  /** Unlocked and total counts for one game; one cheap call, used to crawl the whole library. */
+  getGameProgress(steamId: string, appId: number): Observable<GameProgress> {
+    return this.http.get<GameProgress>(`${this.baseUrl}/players/${steamId}/games/${appId}/progress`);
   }
 }

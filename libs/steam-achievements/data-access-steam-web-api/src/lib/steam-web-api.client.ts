@@ -1,5 +1,5 @@
-import { OwnedGame, PlayerGameAchievements, SteamPlayer } from '@steam-achievements/models';
-import { toOwnedGame, toPlayerGameAchievements, toSteamPlayer } from './steam-web-api.mappers';
+import { GameProgress, OwnedGame, PlayerGameAchievements, SteamPlayer } from '@steam-achievements/models';
+import { toGameProgress, toOwnedGame, toPlayerGameAchievements, toSteamPlayer } from './steam-web-api.mappers';
 import {
   RawGameSchemaResponse,
   RawGlobalAchievementPercentagesResponse,
@@ -98,9 +98,7 @@ export class SteamWebApiClient {
   /** A player's achievements for one game, joined with names, icons and global unlock rates. */
   async getPlayerGameAchievements(steamId: string, appId: number): Promise<PlayerGameAchievements> {
     assertSteamId(steamId);
-    if (!Number.isInteger(appId) || appId <= 0) {
-      throw new SteamWebApiError('The app id must be a positive whole number.', 400);
-    }
+    assertAppId(appId);
     const [player, schema, global] = await Promise.all([
       this.get<RawPlayerAchievementsResponse>('ISteamUserStats/GetPlayerAchievements/v1', {
         steamid: steamId,
@@ -118,6 +116,28 @@ export class SteamWebApiClient {
       )
     ]);
     return toPlayerGameAchievements(steamId, appId, player, schema, global);
+  }
+
+  /**
+   * Unlocked and total achievement counts for one game: a single Steam call, for crawling a whole
+   * library. A game without achievements or stats comes back with `hasAchievements: false`.
+   */
+  async getPlayerGameProgress(steamId: string, appId: number): Promise<GameProgress> {
+    assertSteamId(steamId);
+    assertAppId(appId);
+    try {
+      const player = await this.get<RawPlayerAchievementsResponse>('ISteamUserStats/GetPlayerAchievements/v1', {
+        steamid: steamId,
+        appid: String(appId)
+      });
+      return toGameProgress(appId, player);
+    } catch (error) {
+      // Steam answers 400 "Requested app has no stats" for games without achievements.
+      if (error instanceof SteamWebApiError && error.status === 400) {
+        return toGameProgress(appId, { playerstats: { success: false } });
+      }
+      throw error;
+    }
   }
 
   private async get<T>(path: string, params: Record<string, string>, withKey = true): Promise<T> {
@@ -156,6 +176,12 @@ export class SteamWebApiClient {
 function assertSteamId(steamId: string): void {
   if (!STEAM_ID_PATTERN.test(steamId)) {
     throw new SteamWebApiError('A Steam id is 17 digits.', 400);
+  }
+}
+
+function assertAppId(appId: number): void {
+  if (!Number.isInteger(appId) || appId <= 0) {
+    throw new SteamWebApiError('The app id must be a positive whole number.', 400);
   }
 }
 

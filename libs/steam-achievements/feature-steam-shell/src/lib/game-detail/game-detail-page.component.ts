@@ -1,11 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+  untracked
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
-import { describeSteamApiError, SteamAchievementsApiService, SteamProfileStore } from '@steam-achievements/data-access';
+import {
+  describeSteamApiError,
+  GameProgressStore,
+  SteamAchievementsApiService,
+  SteamProfileStore
+} from '@steam-achievements/data-access';
 import { GameAchievement } from '@steam-achievements/models';
 import { AchievementItemComponent, AchievementProgressComponent } from '@steam-achievements/ui';
 
@@ -60,6 +75,7 @@ export type AchievementFilter = 'all' | 'unlocked' | 'locked';
 export class GameDetailPageComponent {
   private readonly api = inject(SteamAchievementsApiService);
   private readonly profile = inject(SteamProfileStore);
+  private readonly progressStore = inject(GameProgressStore);
 
   /** Bound from the :appId route parameter (apps enable withComponentInputBinding). */
   readonly appId = input.required({ transform: numberAttribute });
@@ -77,6 +93,16 @@ export class GameDetailPageComponent {
   protected readonly visibleAchievements = computed(() =>
     filterAchievements(this.details.value()?.achievements ?? [], this.filter())
   );
+
+  constructor() {
+    // The full list is fresher than the library's cached progress, so keep the library in step.
+    effect(() => {
+      const details = this.details.value();
+      if (details) {
+        untracked(() => this.progressStore.recordDetails(details));
+      }
+    });
+  }
 }
 
 /** Filters, then orders unlocked achievements before locked ones and rarest first within each. */

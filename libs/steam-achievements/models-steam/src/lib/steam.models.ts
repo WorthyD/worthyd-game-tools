@@ -58,6 +58,20 @@ export interface PlayerGameAchievements {
   achievements: GameAchievement[];
 }
 
+/**
+ * A player's achievement progress in one game, without the achievement list. Cheap to fetch (one
+ * Steam call), so the library can crawl it for every game.
+ */
+export interface GameProgress {
+  appId: number;
+  /** False when the game has no achievements (or no stats), so it has no progress to show. */
+  hasAchievements: boolean;
+  unlockedCount: number;
+  totalCount: number;
+  /** Whole-number percentage, 0 to 100. */
+  percentComplete: number;
+}
+
 /** Error body the proxy API returns for any failed request. */
 export interface SteamApiErrorBody {
   status: number;

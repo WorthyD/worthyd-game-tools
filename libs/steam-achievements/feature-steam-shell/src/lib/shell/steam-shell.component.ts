@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/cor
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { SteamProfileStore } from '@steam-achievements/data-access';
+import { GameProgressStore, SteamProfileStore } from '@steam-achievements/data-access';
 
 /** App frame shared by web, mobile and desktop: toolbar with the tracked profile, then the page. */
 @Component({
@@ -48,6 +48,7 @@ import { SteamProfileStore } from '@steam-achievements/data-access';
 })
 export class SteamShellComponent implements OnInit {
   protected readonly store = inject(SteamProfileStore);
+  private readonly progress = inject(GameProgressStore);
   private readonly router = inject(Router);
 
   ngOnInit(): void {
@@ -58,6 +59,7 @@ export class SteamShellComponent implements OnInit {
 
   protected signOut(): void {
     this.store.signOut();
+    this.progress.reset();
     void this.router.navigate(['/']);
   }
 }

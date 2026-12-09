@@ -5,7 +5,12 @@ import { SteamWebApiClient, SteamWebApiError } from '@steam-achievements/server/
 /** The Steam calls the routes need; a fake can stand in for tests. */
 export type SteamDataSource = Pick<
   SteamWebApiClient,
-  'resolveVanityUrl' | 'getPlayerSummary' | 'getOwnedGames' | 'getRecentlyPlayedGames' | 'getPlayerGameAchievements'
+  | 'resolveVanityUrl'
+  | 'getPlayerSummary'
+  | 'getOwnedGames'
+  | 'getRecentlyPlayedGames'
+  | 'getPlayerGameAchievements'
+  | 'getPlayerGameProgress'
 >;
 
 export interface AppOptions {
@@ -48,6 +53,10 @@ export function createApp({ steam, corsOrigins }: AppOptions): express.Express {
 
   api.get('/players/:steamId/games/:appId/achievements', async (req, res) => {
     cache(res).json(await steam.getPlayerGameAchievements(req.params['steamId'], Number(req.params['appId'])));
+  });
+
+  api.get('/players/:steamId/games/:appId/progress', async (req, res) => {
+    cache(res).json(await steam.getPlayerGameProgress(req.params['steamId'], Number(req.params['appId'])));
   });
 
   app.use('/api', api);

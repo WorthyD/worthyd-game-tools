@@ -1,3 +1,9 @@
+export {
+  GAME_PROGRESS_CACHE,
+  type CachedGameProgress,
+  type GameProgressCache
+} from './lib/game-progress/game-progress-cache';
+export { GameProgressStore } from './lib/game-progress/game-progress.store';
 export { describeSteamApiError } from './lib/steam-api-error';
 export { SteamAchievementsApiService } from './lib/steam-achievements-api.service';
 export {

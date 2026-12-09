@@ -123,4 +123,52 @@ describe('SteamWebApiClient', () => {
 
     await expect(client.getPlayerSummary(STEAM_ID)).rejects.toMatchObject({ status: 502 });
   });
+
+  describe('getPlayerGameProgress', () => {
+    it('counts unlocked achievements with one Steam call', async () => {
+      const { client, calls } = clientWith({
+        GetPlayerAchievements: () =>
+          jsonResponse({
+            playerstats: {
+              success: true,
+              achievements: [
+                { apiname: 'A', achieved: 1, unlocktime: 1 },
+                { apiname: 'B', achieved: 1, unlocktime: 2 },
+                { apiname: 'C', achieved: 0, unlocktime: 0 }
+              ]
+            }
+          })
+      });
+
+      await expect(client.getPlayerGameProgress(STEAM_ID, 400)).resolves.toEqual({
+        appId: 400,
+        hasAchievements: true,
+        unlockedCount: 2,
+        totalCount: 3,
+        percentComplete: 67
+      });
+      expect(calls).toHaveLength(1);
+    });
+
+    it('reports a game without stats as having no achievements', async () => {
+      const { client } = clientWith({
+        GetPlayerAchievements: () =>
+          jsonResponse({ playerstats: { success: false, error: 'Requested app has no stats' } }, 400)
+      });
+
+      await expect(client.getPlayerGameProgress(STEAM_ID, 10)).resolves.toMatchObject({
+        hasAchievements: false,
+        totalCount: 0
+      });
+    });
+
+    it('still fails for a private profile', async () => {
+      const { client } = clientWith({
+        GetPlayerAchievements: () =>
+          jsonResponse({ playerstats: { success: false, error: 'Profile is not public' } }, 403)
+      });
+
+      await expect(client.getPlayerGameProgress(STEAM_ID, 10)).rejects.toMatchObject({ status: 403 });
+    });
+  });
 });

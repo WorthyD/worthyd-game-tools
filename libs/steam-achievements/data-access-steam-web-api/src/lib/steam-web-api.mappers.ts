@@ -1,4 +1,10 @@
-import { GameAchievement, OwnedGame, PlayerGameAchievements, SteamPlayer } from '@steam-achievements/models';
+import {
+  GameAchievement,
+  GameProgress,
+  OwnedGame,
+  PlayerGameAchievements,
+  SteamPlayer
+} from '@steam-achievements/models';
 import {
   RawGameSchemaResponse,
   RawGlobalAchievementPercentagesResponse,
@@ -78,5 +84,18 @@ export function toPlayerGameAchievements(
     totalCount,
     percentComplete: totalCount === 0 ? 0 : Math.round((unlockedCount / totalCount) * 100),
     achievements
+  };
+}
+
+export function toGameProgress(appId: number, player: RawPlayerAchievementsResponse): GameProgress {
+  const achievements = player.playerstats.achievements ?? [];
+  const totalCount = achievements.length;
+  const unlockedCount = achievements.filter((a) => a.achieved === 1).length;
+  return {
+    appId,
+    hasAchievements: totalCount > 0,
+    unlockedCount,
+    totalCount,
+    percentComplete: totalCount === 0 ? 0 : Math.round((unlockedCount / totalCount) * 100)
   };
 }
