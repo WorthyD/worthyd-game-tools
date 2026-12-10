@@ -111,6 +111,23 @@ export interface LibraryStats {
   rarest?: { appId: number; gameName: string; percent: number };
 }
 
+/** How the library is ordered. */
+export type LibrarySort = 'most-played' | 'recent' | 'progress' | 'global-average' | 'name';
+
+export type SortDirection = 'asc' | 'desc';
+
+/** Kinds of game the library can hide. */
+export type LibraryHideFilter = 'completed' | 'no-achievements' | 'nothing-unlocked';
+
+/** The library's sort, filters and pinned games, remembered between visits. */
+export interface LibraryPreferences {
+  sort: LibrarySort;
+  direction: SortDirection;
+  hide: LibraryHideFilter[];
+  /** App ids of pinned games, which always sort to the top. */
+  pinned: number[];
+}
+
 /** Error body the proxy API returns for any failed request. */
 export interface SteamApiErrorBody {
   status: number;

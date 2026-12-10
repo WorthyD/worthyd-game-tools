@@ -2,7 +2,13 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { GameProgress, OwnedGame } from '@steam-achievements/models';
 import { providePageTesting, TEST_STEAM_ID } from '../testing';
-import { filterGames, LibraryFilters, LibraryPageComponent, sortGames } from './library-page.component';
+import {
+  filterGames,
+  LibraryFilters,
+  LibraryPageComponent,
+  sortDirectionLabel,
+  sortGames
+} from './library-page.component';
 
 function game(appId: number, name: string, playtimeMinutes: number, lastPlayedAt?: number): OwnedGame {
   return {
@@ -35,7 +41,7 @@ const games = [
 ];
 // Portal complete, Celeste half done, Dota 2 has no achievements, Factorio not checked yet.
 const known: Record<number, GameProgress> = { 1: progress(1, 10, 10), 2: progress(2, 0, 0), 3: progress(3, 5, 10) };
-const noFilters: LibraryFilters = { search: '', hideCompleted: false, hideWithoutAchievements: false };
+const noFilters: LibraryFilters = { search: '', hide: [] };
 const names = (list: OwnedGame[]) => list.map((g) => g.name);
 
 describe('library helpers', () => {
@@ -44,26 +50,82 @@ describe('library helpers', () => {
     expect(filterGames(games, noFilters)).toHaveLength(4);
   });
 
-  it('hides completed games and games without achievements, keeping unchecked ones', () => {
-    expect(names(filterGames(games, { ...noFilters, hideCompleted: true }, known))).toEqual([
+  it('hides completed games, games without achievements and games with nothing unlocked', () => {
+    const withUnstarted = { ...known, 4: progress(4, 0, 30) };
+    expect(names(filterGames(games, { ...noFilters, hide: ['completed'] }, known))).toEqual([
       'Dota 2',
       'Celeste',
       'Factorio'
     ]);
-    expect(names(filterGames(games, { ...noFilters, hideWithoutAchievements: true }, known))).toEqual([
+    expect(names(filterGames(games, { ...noFilters, hide: ['no-achievements'] }, known))).toEqual([
       'Portal',
       'Celeste',
       'Factorio'
     ]);
+    expect(names(filterGames(games, { ...noFilters, hide: ['nothing-unlocked'] }, withUnstarted))).toEqual([
+      'Portal',
+      'Dota 2',
+      'Celeste'
+    ]);
+  });
+
+  it('keeps unchecked games whatever is hidden', () => {
+    const all: LibraryFilters = { search: '', hide: ['completed', 'no-achievements', 'nothing-unlocked'] };
+    expect(names(filterGames(games, all, known))).toEqual(['Celeste', 'Factorio']);
   });
 
   it.each([
-    ['most-played', ['Dota 2', 'Portal', 'Celeste', 'Factorio']],
-    ['recent', ['Celeste', 'Portal', 'Dota 2', 'Factorio']],
-    ['name', ['Celeste', 'Dota 2', 'Factorio', 'Portal']],
-    ['progress', ['Portal', 'Celeste', 'Dota 2', 'Factorio']]
-  ] as const)('sorts by %s', (sort, expected) => {
-    expect(names(sortGames(games, sort, known))).toEqual(expected);
+    ['most-played', 'desc', ['Dota 2', 'Portal', 'Celeste', 'Factorio']],
+    ['most-played', 'asc', ['Factorio', 'Celeste', 'Portal', 'Dota 2']],
+    ['recent', 'desc', ['Celeste', 'Portal', 'Dota 2', 'Factorio']],
+    // Never played (Factorio) stays last either way.
+    ['recent', 'asc', ['Dota 2', 'Portal', 'Celeste', 'Factorio']],
+    ['name', 'asc', ['Celeste', 'Dota 2', 'Factorio', 'Portal']],
+    ['name', 'desc', ['Portal', 'Factorio', 'Dota 2', 'Celeste']],
+    ['progress', 'desc', ['Portal', 'Celeste', 'Dota 2', 'Factorio']],
+    ['progress', 'asc', ['Celeste', 'Portal', 'Dota 2', 'Factorio']]
+  ] as const)('sorts by %s %s', (sort, direction, expected) => {
+    expect(names(sortGames(games, { sort, direction }, known))).toEqual(expected);
+  });
+
+  it('sorts by global average, games without one last', () => {
+    const rated = {
+      ...known,
+      1: { ...known[1], globalAveragePercent: 12 },
+      3: { ...known[3], globalAveragePercent: 40 }
+    };
+    expect(names(sortGames(games, { sort: 'global-average', direction: 'desc' }, rated))).toEqual([
+      'Celeste',
+      'Portal',
+      'Dota 2',
+      'Factorio'
+    ]);
+    expect(names(sortGames(games, { sort: 'global-average', direction: 'asc' }, rated)).slice(0, 2)).toEqual([
+      'Portal',
+      'Celeste'
+    ]);
+  });
+
+  it('puts pinned games first, in the same order', () => {
+    const pinned = new Set([3, 4]);
+    expect(names(sortGames(games, { sort: 'most-played', direction: 'desc', pinned }, known))).toEqual([
+      'Celeste',
+      'Factorio',
+      'Dota 2',
+      'Portal'
+    ]);
+    expect(names(sortGames(games, { sort: 'most-played', direction: 'asc', pinned }, known))).toEqual([
+      'Factorio',
+      'Celeste',
+      'Portal',
+      'Dota 2'
+    ]);
+  });
+
+  it('labels the direction for the sort', () => {
+    expect(sortDirectionLabel('name', 'asc')).toBe('A–Z');
+    expect(sortDirectionLabel('recent', 'desc')).toBe('Newest first');
+    expect(sortDirectionLabel('global-average', 'asc')).toBe('Low to high');
   });
 });
 

@@ -33,6 +33,8 @@ interface GameProgressState {
   checked: number;
   failed: number;
   error: string | null;
+  /** App ids being refreshed by hand (refreshGame). */
+  refreshing: number[];
 }
 
 const initialState: GameProgressState = {
@@ -42,7 +44,8 @@ const initialState: GameProgressState = {
   total: 0,
   checked: 0,
   failed: 0,
-  error: null
+  error: null,
+  refreshing: []
 };
 
 /**
@@ -164,6 +167,33 @@ export const GameProgressStore = signalStore(
           return;
         }
         await crawl(thisRun, steamId, queue);
+      },
+
+      /**
+       * Fetches one game's progress now, whatever the cache says (the library's "Refresh stats").
+       * A failure is recorded like the crawl's: the game shows as unavailable.
+       */
+      async refreshGame(appId: number): Promise<void> {
+        const steamId = store.steamId();
+        if (!steamId || store.refreshing().includes(appId)) {
+          return;
+        }
+        patchState(store, { refreshing: [...store.refreshing(), appId] });
+        let entry: CachedGameProgress;
+        try {
+          const result = await firstValueFrom(
+            api.getGameProgress(steamId, appId).pipe(timeout(PROGRESS_REQUEST_TIMEOUT_MS))
+          );
+          entry = { ...result, checkedAt: nowInSeconds() };
+        } catch {
+          entry = { ...noAchievements(appId, nowInSeconds()), unavailable: true };
+        }
+        patchState(store, { refreshing: store.refreshing().filter((id) => id !== appId) });
+        if (steamId !== store.steamId()) {
+          return;
+        }
+        upsert([entry]);
+        await persist(steamId);
       },
 
       /** Keeps the library in step after someone opens a game's full achievement list. */

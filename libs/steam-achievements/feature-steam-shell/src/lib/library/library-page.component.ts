@@ -1,30 +1,48 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { RouterLink } from '@angular/router';
+import { MatSelectModule } from '@angular/material/select';
 import {
   describeSteamApiError,
   GameProgressStore,
+  LibraryPreferencesStore,
   SteamAchievementsApiService,
   SteamProfileStore
 } from '@steam-achievements/data-access';
-import { GameProgress, OwnedGame } from '@steam-achievements/models';
+import { GameProgress, LibraryHideFilter, LibrarySort, OwnedGame, SortDirection } from '@steam-achievements/models';
 import { GameCardComponent, LibraryStatsComponent } from '@steam-achievements/ui';
 import { libraryStats } from './library-stats';
 
-export type LibrarySort = 'most-played' | 'recent' | 'name' | 'progress';
-
 export interface LibraryFilters {
   search: string;
-  hideCompleted: boolean;
-  hideWithoutAchievements: boolean;
+  hide: LibraryHideFilter[];
 }
+
+export interface LibraryOrder {
+  sort: LibrarySort;
+  direction: SortDirection;
+  /** Pinned games go first, in the same order as the rest. */
+  pinned?: ReadonlySet<number>;
+}
+
+export const LIBRARY_SORTS: { value: LibrarySort; label: string }[] = [
+  { value: 'most-played', label: 'Most played' },
+  { value: 'recent', label: 'Recently played' },
+  { value: 'progress', label: 'Progress' },
+  { value: 'global-average', label: 'Global average' },
+  { value: 'name', label: 'Name' }
+];
+
+export const LIBRARY_HIDE_FILTERS: { value: LibraryHideFilter; label: string }[] = [
+  { value: 'completed', label: 'Completed games' },
+  { value: 'no-achievements', label: 'Games without achievements' },
+  { value: 'nothing-unlocked', label: 'Games with nothing unlocked' }
+];
 
 /**
  * The tracked profile's games: search, sort, filter by achievement progress, and open one to see its
@@ -36,13 +54,12 @@ export interface LibraryFilters {
     FormsModule,
     GameCardComponent,
     LibraryStatsComponent,
-    MatButtonToggleModule,
-    MatCheckboxModule,
+    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    RouterLink
+    MatSelectModule
   ],
   template: `
     <div class="controls">
@@ -50,16 +67,39 @@ export interface LibraryFilters {
         <mat-label>Search games</mat-label>
         <input matInput name="search" [(ngModel)]="search" />
       </mat-form-field>
-      <mat-button-toggle-group [(ngModel)]="sort" name="sort" aria-label="Sort games">
-        <mat-button-toggle value="most-played">Most played</mat-button-toggle>
-        <mat-button-toggle value="recent">Recent</mat-button-toggle>
-        <mat-button-toggle value="progress">Progress</mat-button-toggle>
-        <mat-button-toggle value="name">A–Z</mat-button-toggle>
-      </mat-button-toggle-group>
-      <mat-checkbox [(ngModel)]="hideCompleted" name="hideCompleted">Hide completed</mat-checkbox>
-      <mat-checkbox [(ngModel)]="hideWithoutAchievements" name="hideWithoutAchievements">
-        Hide games without achievements
-      </mat-checkbox>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort">
+        <mat-label>Sort by</mat-label>
+        <mat-select name="sort" [value]="prefs.sort()" (selectionChange)="prefs.setSort($event.value)">
+          @for (option of sorts; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <button
+        mat-stroked-button
+        type="button"
+        class="direction"
+        (click)="prefs.toggleDirection()"
+        [attr.aria-label]="'Sort direction: ' + directionLabel() + '. Click to reverse.'"
+      >
+        <span aria-hidden="true">{{ prefs.direction() === 'asc' ? '↑' : '↓' }}</span>
+        {{ directionLabel() }}
+      </button>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="hide">
+        <mat-label>Hide</mat-label>
+        <mat-select
+          name="hide"
+          multiple
+          placeholder="Nothing hidden"
+          [value]="prefs.hide()"
+          (selectionChange)="prefs.setHide($event.value)"
+        >
+          <mat-select-trigger>{{ hideSummary() }}</mat-select-trigger>
+          @for (option of hideFilters; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
     </div>
 
     @if (progressStore.crawling()) {
@@ -83,9 +123,15 @@ export interface LibraryFilters {
       <p>{{ visibleGames().length }} of {{ games.value()?.length ?? 0 }} games</p>
       <div class="grid">
         @for (game of visibleGames(); track game.appId) {
-          <a [routerLink]="['/games', game.appId]" class="game-link">
-            <lib-game-card [game]="game" [progress]="progressStore.progress()[game.appId]" />
-          </a>
+          <lib-game-card
+            [game]="game"
+            [progress]="progressStore.progress()[game.appId]"
+            [link]="['/games', game.appId]"
+            [pinned]="prefs.pinnedSet().has(game.appId)"
+            [refreshing]="progressStore.refreshing().includes(game.appId)"
+            (pinToggle)="prefs.togglePin(game.appId)"
+            (refresh)="progressStore.refreshGame(game.appId)"
+          />
         } @empty {
           <p>No games match. If you own games, check that your Steam game details are public.</p>
         }
@@ -112,9 +158,14 @@ export interface LibraryFilters {
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 12px;
     }
-    .game-link {
-      color: inherit;
-      text-decoration: none;
+    .sort {
+      width: 180px;
+    }
+    .hide {
+      width: 240px;
+    }
+    .direction {
+      height: 56px;
     }
     .error {
       color: var(--mat-sys-error);
@@ -126,11 +177,11 @@ export class LibraryPageComponent {
   private readonly api = inject(SteamAchievementsApiService);
   private readonly profile = inject(SteamProfileStore);
   protected readonly progressStore = inject(GameProgressStore);
+  protected readonly prefs = inject(LibraryPreferencesStore);
 
+  protected readonly sorts = LIBRARY_SORTS;
+  protected readonly hideFilters = LIBRARY_HIDE_FILTERS;
   protected readonly search = signal('');
-  protected readonly sort = signal<LibrarySort>('most-played');
-  protected readonly hideCompleted = signal(false);
-  protected readonly hideWithoutAchievements = signal(false);
 
   protected readonly games = rxResource({
     params: () => this.profile.steamId() ?? undefined,
@@ -141,12 +192,20 @@ export class LibraryPageComponent {
   protected readonly stats = computed(() => libraryStats(this.games.value() ?? [], this.progressStore.progress()));
   protected readonly visibleGames = computed(() => {
     const progress = this.progressStore.progress();
-    const filters: LibraryFilters = {
-      search: this.search(),
-      hideCompleted: this.hideCompleted(),
-      hideWithoutAchievements: this.hideWithoutAchievements()
+    const filters: LibraryFilters = { search: this.search(), hide: this.prefs.hide() };
+    const order: LibraryOrder = {
+      sort: this.prefs.sort(),
+      direction: this.prefs.direction(),
+      pinned: this.prefs.pinnedSet()
     };
-    return sortGames(filterGames(this.games.value() ?? [], filters, progress), this.sort(), progress);
+    return sortGames(filterGames(this.games.value() ?? [], filters, progress), order, progress);
+  });
+  protected readonly directionLabel = computed(() => sortDirectionLabel(this.prefs.sort(), this.prefs.direction()));
+  protected readonly hideSummary = computed(() => {
+    const hidden = this.prefs.hide();
+    return hidden.length === 1
+      ? (LIBRARY_HIDE_FILTERS.find((f) => f.value === hidden[0])?.label ?? '')
+      : `${hidden.length} kinds of game`;
   });
 
   constructor() {
@@ -161,9 +220,21 @@ export class LibraryPageComponent {
   }
 }
 
+/** What the direction button says for a sort, e.g. "A–Z" or "Low to high". */
+export function sortDirectionLabel(sort: LibrarySort, direction: SortDirection): string {
+  switch (sort) {
+    case 'name':
+      return direction === 'asc' ? 'A–Z' : 'Z–A';
+    case 'recent':
+      return direction === 'asc' ? 'Oldest first' : 'Newest first';
+    default:
+      return direction === 'asc' ? 'Low to high' : 'High to low';
+  }
+}
+
 /**
- * Applies the search and progress filters. Games whose progress isn't known yet stay visible, so
- * the list doesn't jump around while the crawl runs.
+ * Applies the search and hide filters. Games whose progress isn't known yet stay visible, so the
+ * list doesn't jump around while the crawl runs.
  */
 export function filterGames(
   games: OwnedGame[],
@@ -171,40 +242,69 @@ export function filterGames(
   progress: Record<number, GameProgress> = {}
 ): OwnedGame[] {
   const term = filters.search.trim().toLowerCase();
+  const hide = new Set(filters.hide);
   return games.filter((g) => {
     const p = progress[g.appId];
     if (term && !g.name.toLowerCase().includes(term)) {
       return false;
     }
-    if (filters.hideCompleted && p?.hasAchievements && p.unlockedCount === p.totalCount) {
+    if (!p) {
+      return true;
+    }
+    if (hide.has('completed') && p.hasAchievements && p.unlockedCount === p.totalCount) {
       return false;
     }
-    return !(filters.hideWithoutAchievements && p && !p.hasAchievements);
+    if (hide.has('nothing-unlocked') && p.hasAchievements && p.unlockedCount === 0) {
+      return false;
+    }
+    return !(hide.has('no-achievements') && !p.hasAchievements);
   });
 }
 
+/**
+ * Orders the library: pinned games first, then the rest, each in the chosen sort and direction.
+ * Games with no value for the sort (never played, no achievements, not checked yet) go last either
+ * way; ties are broken by name.
+ */
 export function sortGames(
   games: OwnedGame[],
-  sort: LibrarySort,
+  order: LibraryOrder,
   progress: Record<number, GameProgress> = {}
 ): OwnedGame[] {
-  const sorted = [...games];
-  switch (sort) {
-    case 'name':
-      return sorted.sort((a, b) => a.name.localeCompare(b.name));
-    case 'recent':
-      return sorted.sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0));
-    case 'most-played':
-      return sorted.sort((a, b) => b.playtimeMinutes - a.playtimeMinutes);
-    case 'progress':
-      // Most complete first; games without achievements, then unchecked games, go last.
-      return sorted.sort((a, b) => progressRank(progress[b.appId]) - progressRank(progress[a.appId]));
-  }
+  const pinned = order.pinned ?? new Set<number>();
+  const sign = order.direction === 'asc' ? 1 : -1;
+  const keyed = games.map((game) => ({ game, key: sortKey(game, order.sort, progress[game.appId]) }));
+  keyed.sort((a, b) => {
+    const pin = Number(pinned.has(b.game.appId)) - Number(pinned.has(a.game.appId));
+    if (pin !== 0) {
+      return pin;
+    }
+    if (a.key === undefined || b.key === undefined) {
+      if (a.key !== b.key) {
+        return a.key === undefined ? 1 : -1;
+      }
+    } else {
+      const compared = typeof a.key === 'string' ? a.key.localeCompare(b.key as string) : a.key - (b.key as number);
+      if (compared !== 0) {
+        return compared * sign;
+      }
+    }
+    return a.game.name.localeCompare(b.game.name);
+  });
+  return keyed.map((k) => k.game);
 }
 
-function progressRank(p: GameProgress | undefined): number {
-  if (!p) {
-    return -2;
+function sortKey(game: OwnedGame, sort: LibrarySort, p: GameProgress | undefined): number | string | undefined {
+  switch (sort) {
+    case 'name':
+      return game.name;
+    case 'most-played':
+      return game.playtimeMinutes;
+    case 'recent':
+      return game.lastPlayedAt;
+    case 'progress':
+      return p?.hasAchievements ? p.unlockedCount / p.totalCount : undefined;
+    case 'global-average':
+      return p?.hasAchievements ? p.globalAveragePercent : undefined;
   }
-  return p.hasAchievements ? p.unlockedCount / p.totalCount : -1;
 }

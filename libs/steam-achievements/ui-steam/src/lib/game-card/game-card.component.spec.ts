@@ -100,4 +100,55 @@ describe('GameCardComponent', () => {
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Achievements unavailable');
   });
+
+  describe('menu', () => {
+    const openMenu = () => {
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.menu-button')?.click();
+      fixture.detectChanges();
+      return Array.from(document.querySelectorAll<HTMLElement>('.mat-mdc-menu-item'));
+    };
+
+    it('pins the game, refreshes its stats and links to its store page', () => {
+      const pin = jest.fn();
+      const refresh = jest.fn();
+      fixture.componentInstance.pinToggle.subscribe(pin);
+      fixture.componentInstance.refresh.subscribe(refresh);
+
+      const [pinItem, refreshItem, storeItem] = openMenu();
+      expect(pinItem.textContent).toContain('Pin game');
+      expect(storeItem.getAttribute('href')).toBe('https://store.steampowered.com/app/440/');
+      expect(storeItem.getAttribute('target')).toBe('_blank');
+      pinItem.click();
+      expect(pin).toHaveBeenCalled();
+
+      openMenu()[1].click();
+      expect(refresh).toHaveBeenCalled();
+      expect(refreshItem).toBeTruthy();
+    });
+
+    it('offers to unpin a pinned game and marks it pinned', () => {
+      fixture.componentRef.setInput('pinned', true);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('.pin')).not.toBeNull();
+      expect(openMenu()[0].textContent).toContain('Unpin game');
+    });
+
+    it('shows a refresh in progress', () => {
+      fixture.componentRef.setInput('refreshing', true);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Refreshing achievements');
+      expect(openMenu()[1].hasAttribute('disabled') || openMenu()[1].getAttribute('aria-disabled') === 'true').toBe(
+        true
+      );
+    });
+
+    it('opens on right-click instead of the browser menu', async () => {
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 });
+      (fixture.nativeElement as HTMLElement).querySelector('img')?.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+      expect(document.querySelectorAll('.mat-mdc-menu-item').length).toBeGreaterThan(0);
+    });
+  });
 });

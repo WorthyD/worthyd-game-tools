@@ -232,6 +232,28 @@ describe('GameProgressStore', () => {
     });
   });
 
+  it('refreshes one game on request, ignoring the cache', async () => {
+    cache.data.set(STEAM_ID, [{ ...progress(1, 1, 4), checkedAt: NOW, globalRatesFetched: true }]);
+    await store.sync(STEAM_ID, [game(1, 10)]);
+
+    const done = store.refreshGame(1);
+    expect(store.refreshing()).toEqual([1]);
+    http.expectOne(url(1)).flush(progress(1, 3, 4));
+    await done;
+
+    expect(store.refreshing()).toEqual([]);
+    expect(store.progress()[1].unlockedCount).toBe(3);
+    expect(cache.data.get(STEAM_ID)?.[0].unlockedCount).toBe(3);
+  });
+
+  it('marks a game unavailable when its refresh fails', async () => {
+    await store.sync(STEAM_ID, []);
+    const done = store.refreshGame(5);
+    http.expectOne(url(5)).flush({ status: 502, message: 'x' }, { status: 502, statusText: 'Bad Gateway' });
+    await done;
+    expect(store.progress()[5]).toMatchObject({ unavailable: true });
+  });
+
   it('reset stops a running crawl', async () => {
     const done = store.sync(STEAM_ID, [game(1, 10)]);
     await settle();
