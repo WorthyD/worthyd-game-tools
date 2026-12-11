@@ -70,6 +70,8 @@ describe('LibraryPreferencesStore', () => {
     expect(store.direction()).toBe('desc');
     store.setSort('recent');
     expect(store.direction()).toBe('desc');
+    store.setSort('time-to-100');
+    expect(store.direction()).toBe('asc');
   });
 
   it('unpins a pinned game', () => {

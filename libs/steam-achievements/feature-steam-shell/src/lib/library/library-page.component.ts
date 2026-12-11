@@ -15,7 +15,14 @@ import {
   SteamAchievementsApiService,
   SteamProfileStore
 } from '@steam-achievements/data-access';
-import { GameProgress, LibraryHideFilter, LibrarySort, OwnedGame, SortDirection } from '@steam-achievements/models';
+import {
+  GameMetadata,
+  GameProgress,
+  LibraryHideFilter,
+  LibrarySort,
+  OwnedGame,
+  SortDirection
+} from '@steam-achievements/models';
 import { GameCardComponent, LibraryStatsComponent } from '@steam-achievements/ui';
 import { libraryStats } from './library-stats';
 
@@ -36,6 +43,8 @@ export const LIBRARY_SORTS: { value: LibrarySort; label: string }[] = [
   { value: 'recent', label: 'Recently played' },
   { value: 'progress', label: 'Progress' },
   { value: 'global-average', label: 'Global average' },
+  { value: 'time-to-beat', label: 'Time to beat' },
+  { value: 'time-to-100', label: 'Time to 100%' },
   { value: 'name', label: 'Name' }
 ];
 
@@ -203,7 +212,12 @@ export class LibraryPageComponent {
       direction: this.prefs.direction(),
       pinned: this.prefs.pinnedSet()
     };
-    return sortGames(filterGames(this.games.value() ?? [], filters, progress), order, progress);
+    return sortGames(
+      filterGames(this.games.value() ?? [], filters, progress),
+      order,
+      progress,
+      this.metadataStore.metadata()
+    );
   });
   protected readonly directionLabel = computed(() => sortDirectionLabel(this.prefs.sort(), this.prefs.direction()));
   protected readonly hideSummary = computed(() => {
@@ -236,6 +250,9 @@ export function sortDirectionLabel(sort: LibrarySort, direction: SortDirection):
       return direction === 'asc' ? 'A–Z' : 'Z–A';
     case 'recent':
       return direction === 'asc' ? 'Oldest first' : 'Newest first';
+    case 'time-to-beat':
+    case 'time-to-100':
+      return direction === 'asc' ? 'Shortest first' : 'Longest first';
     default:
       return direction === 'asc' ? 'Low to high' : 'High to low';
   }
@@ -272,17 +289,21 @@ export function filterGames(
 
 /**
  * Orders the library: pinned games first, then the rest, each in the chosen sort and direction.
- * Games with no value for the sort (never played, no achievements, not checked yet) go last either
+ * Games with no value for the sort (never played, no achievements, no time to beat, not checked yet) go last either
  * way; ties are broken by name.
  */
 export function sortGames(
   games: OwnedGame[],
   order: LibraryOrder,
-  progress: Record<number, GameProgress> = {}
+  progress: Record<number, GameProgress> = {},
+  metadata: Record<number, GameMetadata> = {}
 ): OwnedGame[] {
   const pinned = order.pinned ?? new Set<number>();
   const sign = order.direction === 'asc' ? 1 : -1;
-  const keyed = games.map((game) => ({ game, key: sortKey(game, order.sort, progress[game.appId]) }));
+  const keyed = games.map((game) => ({
+    game,
+    key: sortKey(game, order.sort, progress[game.appId], metadata[game.appId])
+  }));
   keyed.sort((a, b) => {
     const pin = Number(pinned.has(b.game.appId)) - Number(pinned.has(a.game.appId));
     if (pin !== 0) {
@@ -303,7 +324,12 @@ export function sortGames(
   return keyed.map((k) => k.game);
 }
 
-function sortKey(game: OwnedGame, sort: LibrarySort, p: GameProgress | undefined): number | string | undefined {
+function sortKey(
+  game: OwnedGame,
+  sort: LibrarySort,
+  p: GameProgress | undefined,
+  m: GameMetadata | undefined
+): number | string | undefined {
   switch (sort) {
     case 'name':
       return game.name;
@@ -315,5 +341,9 @@ function sortKey(game: OwnedGame, sort: LibrarySort, p: GameProgress | undefined
       return p?.hasAchievements ? p.unlockedCount / p.totalCount : undefined;
     case 'global-average':
       return p?.hasAchievements ? p.globalAveragePercent : undefined;
+    case 'time-to-beat':
+      return m?.timeToBeat?.normallySeconds;
+    case 'time-to-100':
+      return m?.timeToBeat?.completelySeconds;
   }
 }

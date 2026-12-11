@@ -136,7 +136,14 @@ export interface GameMetadata {
 }
 
 /** How the library is ordered. */
-export type LibrarySort = 'most-played' | 'recent' | 'progress' | 'global-average' | 'name';
+export type LibrarySort =
+  | 'most-played'
+  | 'recent'
+  | 'progress'
+  | 'global-average'
+  | 'time-to-beat'
+  | 'time-to-100'
+  | 'name';
 
 export type SortDirection = 'asc' | 'desc';
 

@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { GameProgress, OwnedGame } from '@steam-achievements/models';
+import { GameMetadata, GameProgress, OwnedGame } from '@steam-achievements/models';
 import { providePageTesting, TEST_STEAM_ID } from '../testing';
 import {
   filterGames,
@@ -104,6 +104,27 @@ describe('library helpers', () => {
       'Portal',
       'Celeste'
     ]);
+  });
+
+  it('sorts by time to beat and time to 100%, games without a time last', () => {
+    const times: Record<number, GameMetadata> = {
+      1: { appId: 1, sources: ['igdb'], timeToBeat: { normallySeconds: 30_000, completelySeconds: 40_000 } },
+      2: { appId: 2, sources: ['igdb'], timeToBeat: { normallySeconds: 10_000 } },
+      3: { appId: 3, sources: ['igdb'], timeToBeat: { normallySeconds: 20_000, completelySeconds: 90_000 } }
+    };
+    expect(names(sortGames(games, { sort: 'time-to-beat', direction: 'asc' }, known, times))).toEqual([
+      'Dota 2',
+      'Celeste',
+      'Portal',
+      'Factorio'
+    ]);
+    expect(names(sortGames(games, { sort: 'time-to-100', direction: 'desc' }, known, times))).toEqual([
+      'Celeste',
+      'Portal',
+      'Dota 2',
+      'Factorio'
+    ]);
+    expect(sortDirectionLabel('time-to-100', 'asc')).toBe('Shortest first');
   });
 
   it('puts pinned games first, in the same order', () => {

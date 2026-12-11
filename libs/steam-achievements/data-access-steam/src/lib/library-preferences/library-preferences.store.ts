@@ -5,12 +5,20 @@ import { LocalStorageService } from '@worthyd/shared/utils/local-storage';
 
 export const LIBRARY_PREFERENCES_STORAGE_KEY = 'library-preferences';
 
-const SORTS: LibrarySort[] = ['most-played', 'recent', 'progress', 'global-average', 'name'];
+const SORTS: LibrarySort[] = [
+  'most-played',
+  'recent',
+  'progress',
+  'global-average',
+  'time-to-beat',
+  'time-to-100',
+  'name'
+];
 const HIDE_FILTERS: LibraryHideFilter[] = ['completed', 'no-achievements', 'nothing-unlocked'];
 
-/** The direction a sort starts in: A–Z for names, biggest first for everything else. */
+/** The direction a sort starts in: A–Z for names, shortest first for times, biggest first otherwise. */
 export function defaultSortDirection(sort: LibrarySort): SortDirection {
-  return sort === 'name' ? 'asc' : 'desc';
+  return sort === 'name' || sort === 'time-to-beat' || sort === 'time-to-100' ? 'asc' : 'desc';
 }
 
 const defaults: LibraryPreferences = { sort: 'most-played', direction: 'desc', hide: [], pinned: [] };
