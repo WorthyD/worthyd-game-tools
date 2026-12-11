@@ -13,6 +13,7 @@ generated from them — edit the sources, then run `npm run ai:sync`.
 |---|---|---|---|---|
 | Destiny Clan Dashboard (DCD) | `destiny-clan-dashboard`, `destiny-clan-dashboard-demo` | `libs/dcd/**` | `@dcd/...` | `dcd-` |
 | Cozy Almanacs (cozyalmanacs.com, stardew.cozyalmanacs.com) | `cozy-almanacs`, `stardew-cozy-almanacs` | `libs/cozy-almanacs/**` | `@cozy-almanacs/...` | `lib-` / `app-` |
+| Steam Achievement Tracker | `steam-achievements-web`, `-mobile` (Capacitor), `-desktop` (Electron), `-api` (Express proxy) | `libs/steam-achievements/**` | `@steam-achievements/...` | `lib-` / `app-` |
 | Shared | — | `libs/shared/**` | `@worthyd/shared/...` | `lib-` |
 
 Each app has a matching `<app>-e2e` Cypress project. `libs/dcd-plugin` is a local Nx plugin with
@@ -31,7 +32,7 @@ Crafting Cart almanac at `/crafting-cart`: `@cozy-almanacs/crafting-cart/...`).
 **Installed versions** (check `package.json` before relying on newer APIs): Angular 22.1,
 Angular Material/CDK 22.1 (M3 theming), NgRx 22 (Store, Effects, Entity, SignalStore,
 ComponentStore), Tailwind 4, Jest 30 + `jest-preset-angular` 17, Cypress 16, Storybook 10,
-TypeScript 6.0, Node 22 (`.nvmrc`), npm.
+TypeScript 6.0, Node 24 LTS (`.nvmrc`), npm.
 
 **Important realities of this codebase:**
 
@@ -42,6 +43,10 @@ TypeScript 6.0, Node 22 (`.nvmrc`), npm.
   fully standalone (ADRs 0003, 0004).
 - **TypeScript `strict` is not enabled** in `tsconfig.base.json`. Write strict-safe code anyway
   (no implicit `any`, handle `undefined`).
+- **Steam Achievement Tracker**: all features live in `libs/steam-achievements/*` and are shared by the
+  web, mobile and desktop apps (ADR 0012). The Steam API key exists only in `steam-achievements-api`
+  (`STEAM_API_KEY` env var, `apps/steam-achievements-api/.env` locally); never put it in a client.
+  The same goes for the optional IGDB (Twitch) credentials, `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET`.
 - DCD needs `npm run config` (writes `apps/destiny-clan-dashboard/src/environments/secrets.ts`
   from the `API_KEY` env var) before it builds. Never commit that file or print its contents.
 
@@ -96,6 +101,11 @@ web (or the Nx / Angular CLI MCP servers) for APIs the guides don't cover.
 ```bash
 npm start                                  # DCD dev server on :4321
 npx nx serve cozy-almanacs                 # Cozy Almanacs dev server on :4322
+npm run start:steam                        # Steam proxy API (:3333) + web app (:4323) together
+npx nx serve steam-achievements-api        # Steam proxy API on :3333 (needs STEAM_API_KEY, see its .env.example)
+npx nx serve steam-achievements-web        # Steam tracker web app on :4323, proxies /api to :3333
+npx nx run steam-achievements-desktop:serve-electron   # Steam tracker desktop app (dev server :4325)
+npx nx run steam-achievements-mobile:cap-sync          # build + copy into the Capacitor native projects
 npx nx show projects
 npx nx show project <name> --json          # real targets — many are inferred by plugins
 npx nx test <project>                      # Jest

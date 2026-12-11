@@ -1,0 +1,140 @@
+{
+  "name": "steam-achievements-desktop",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/steam-achievements-desktop/src",
+  "tags": ["type:app"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/steam-achievements-desktop",
+        "browser": "apps/steam-achievements-desktop/src/main.ts",
+        "polyfills": ["zone.js"],
+        "tsConfig": "apps/steam-achievements-desktop/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/steam-achievements-desktop/public"
+          }
+        ],
+        "styles": ["apps/steam-achievements-desktop/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/steam-achievements/ui-steam/src/styles"]
+        },
+        "baseHref": "./"
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/steam-achievements-desktop/src/environments/environment.ts",
+              "with": "apps/steam-achievements-desktop/src/environments/environment.prod.ts"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4325
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "steam-achievements-desktop:build:production"
+        },
+        "development": {
+          "buildTarget": "steam-achievements-desktop:build:development"
+        }
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "steam-achievements-desktop:build",
+        "port": 4325,
+        "staticFilePath": "dist/apps/steam-achievements-desktop/browser",
+        "spa": true
+      }
+    },
+    "build-electron": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "platform": "node",
+        "outputPath": "dist/apps/steam-achievements-desktop-electron",
+        "format": ["cjs"],
+        "bundle": true,
+        "thirdParty": false,
+        "main": "apps/steam-achievements-desktop/electron/main.ts",
+        "additionalEntryPoints": ["apps/steam-achievements-desktop/electron/preload.ts"],
+        "tsConfig": "apps/steam-achievements-desktop/tsconfig.electron.json",
+        "external": ["electron"],
+        "generatePackageJson": false,
+        "assets": [],
+        "esbuildOptions": {
+          "sourcemap": true,
+          "outExtension": {
+            ".js": ".js"
+          }
+        }
+      },
+      "metadata": {
+        "description": "Bundle the Electron main and preload scripts"
+      }
+    },
+    "serve-electron": {
+      "continuous": true,
+      "dependsOn": ["build-electron", "serve"],
+      "command": "electron dist/apps/steam-achievements-desktop-electron/main.js",
+      "options": {
+        "env": {
+          "ELECTRON_START_URL": "http://localhost:4325"
+        }
+      },
+      "metadata": {
+        "description": "Run the desktop app against the Angular dev server (live reload)"
+      }
+    },
+    "start-electron": {
+      "dependsOn": ["build", "build-electron"],
+      "command": "electron dist/apps/steam-achievements-desktop-electron/main.js",
+      "metadata": {
+        "description": "Run the desktop app from the production build"
+      }
+    }
+  }
+}
