@@ -1,0 +1,9 @@
+{
+  "name": "data-access-game-metadata",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/steam-achievements/data-access-game-metadata/src",
+  "projectType": "library",
+  "tags": ["type:data-access"],
+  "// targets": "to see all targets run: nx show project data-access-game-metadata --web",
+  "targets": {}
+}

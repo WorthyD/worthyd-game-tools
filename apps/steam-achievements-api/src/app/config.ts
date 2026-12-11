@@ -4,6 +4,8 @@ export interface ApiConfig {
   port: number;
   /** Origins allowed to call the API from a browser; ['*'] allows any. */
   corsOrigins: string[];
+  /** Twitch app credentials for IGDB metadata; metadata is off when missing. */
+  igdb?: { clientId: string; clientSecret: string; requestsPerSecond: number };
 }
 
 /**
@@ -19,6 +21,12 @@ export function loadConfig(env: NodeJS.ProcessEnv): ApiConfig {
         'apps/steam-achievements-api/.env (see .env.example) or the environment.'
     );
   }
+  const igdbClientId = env['IGDB_CLIENT_ID']?.trim();
+  const igdbClientSecret = env['IGDB_CLIENT_SECRET']?.trim();
+  const igdbRate = env['IGDB_REQUESTS_PER_SECOND'] ? Number(env['IGDB_REQUESTS_PER_SECOND']) : 4;
+  if (!(igdbRate > 0)) {
+    throw new Error('IGDB_REQUESTS_PER_SECOND must be a number above 0.');
+  }
   return {
     steamApiKey,
     host: env['HOST'] ?? 'localhost',
@@ -26,6 +34,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): ApiConfig {
     corsOrigins: (env['CORS_ORIGINS'] ?? '*')
       .split(',')
       .map((origin) => origin.trim())
-      .filter(Boolean)
+      .filter(Boolean),
+    igdb:
+      igdbClientId && igdbClientSecret
+        ? { clientId: igdbClientId, clientSecret: igdbClientSecret, requestsPerSecond: igdbRate }
+        : undefined
   };
 }

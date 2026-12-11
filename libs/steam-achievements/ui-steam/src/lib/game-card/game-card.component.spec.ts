@@ -114,7 +114,7 @@ describe('GameCardComponent', () => {
       fixture.componentInstance.pinToggle.subscribe(pin);
       fixture.componentInstance.refresh.subscribe(refresh);
 
-      const [pinItem, refreshItem, storeItem] = openMenu();
+      const [pinItem, refreshItem, , storeItem] = openMenu();
       expect(pinItem.textContent).toContain('Pin game');
       expect(storeItem.getAttribute('href')).toBe('https://store.steampowered.com/app/440/');
       expect(storeItem.getAttribute('target')).toBe('_blank');
@@ -149,6 +149,37 @@ describe('GameCardComponent', () => {
       await new Promise((resolve) => setTimeout(resolve));
       fixture.detectChanges();
       expect(document.querySelectorAll('.mat-mdc-menu-item').length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('metadata', () => {
+    it('shows the time to beat', () => {
+      fixture.componentRef.setInput('metadata', {
+        appId: 440,
+        sources: ['igdb'],
+        timeToBeat: { normallySeconds: 45_000, completelySeconds: 144_000, submissions: 30 }
+      });
+      fixture.detectChanges();
+      const text = (fixture.nativeElement as HTMLElement).querySelector('.time-to-beat')?.textContent ?? '';
+      expect(text.replace(/\s+/g, ' ')).toContain('Time to beat: 12.5 hrs main · 40 hrs 100%');
+    });
+
+    it('shows nothing without a time to beat', () => {
+      fixture.componentRef.setInput('metadata', { appId: 440, sources: ['igdb'] });
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('.time-to-beat')).toBeNull();
+    });
+
+    it('offers to refresh metadata', () => {
+      const refreshMetadata = jest.fn();
+      fixture.componentInstance.refreshMetadata.subscribe(refreshMetadata);
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.menu-button')?.click();
+      fixture.detectChanges();
+      const item = Array.from(document.querySelectorAll<HTMLElement>('.mat-mdc-menu-item')).find((el) =>
+        el.textContent?.includes('Refresh metadata')
+      );
+      item?.click();
+      expect(refreshMetadata).toHaveBeenCalled();
     });
   });
 });

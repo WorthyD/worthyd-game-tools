@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
-import { GameProgress, OwnedGame } from '@steam-achievements/models';
+import { GameMetadata, GameProgress, OwnedGame } from '@steam-achievements/models';
 import { AchievementProgressComponent } from '../achievement-progress/achievement-progress.component';
 import { PlaytimePipe } from '../playtime/playtime.pipe';
 
@@ -17,7 +17,7 @@ export function steamStoreUrl(appId: number): string {
  * A game in the library: header art, name, playtime and, once known, achievement progress with the
  * game's global unlock stats (average, median and rarest unlock rate). With `link` the card opens
  * that route. Its menu (the ⋮ button, or a right-click anywhere on the card) pins the game, refreshes
- * its stats and opens its store page.
+ * its stats or metadata and opens its store page. With metadata it also shows the time to beat.
  */
 @Component({
   selector: 'lib-game-card',
@@ -67,6 +67,9 @@ export function steamStoreUrl(appId: number): string {
       <button mat-menu-item [disabled]="refreshing()" (click)="refresh.emit()">
         {{ refreshing() ? 'Refreshing stats…' : 'Refresh stats' }}
       </button>
+      <button mat-menu-item [disabled]="refreshingMetadata()" (click)="refreshMetadata.emit()">
+        {{ refreshingMetadata() ? 'Refreshing metadata…' : 'Refresh metadata' }}
+      </button>
       <a mat-menu-item [href]="storeUrl()" target="_blank" rel="noopener noreferrer">Open store page</a>
     </mat-menu>
 
@@ -86,6 +89,25 @@ export function steamStoreUrl(appId: number): string {
           }
         </mat-card-subtitle>
       </mat-card-header>
+      @if (metadata()?.timeToBeat; as ttb) {
+        <p class="time-to-beat" [title]="timeToBeatTitle()">
+          Time to beat:
+          @if (ttb.normallySeconds) {
+            {{ ttb.normallySeconds / 60 | playtime }} main
+          }
+          @if (ttb.normallySeconds && ttb.completelySeconds) {
+            ·
+          }
+          @if (ttb.completelySeconds) {
+            {{ ttb.completelySeconds / 60 | playtime }} 100%
+          }
+          @if (!ttb.normallySeconds && !ttb.completelySeconds && ttb.hastilySeconds) {
+            {{ ttb.hastilySeconds / 60 | playtime }} rushed
+          }
+        </p>
+      } @else if (refreshingMetadata()) {
+        <p class="time-to-beat muted">Refreshing metadata…</p>
+      }
       <mat-card-content>
         @if (refreshing()) {
           <span class="muted">Refreshing achievements…</span>
@@ -161,6 +183,11 @@ export function steamStoreUrl(appId: number): string {
       height: 0;
       pointer-events: none;
     }
+    .time-to-beat {
+      margin: 4px 16px 0;
+      font-size: 0.8125rem;
+      color: var(--mat-sys-on-surface-variant);
+    }
     .pin {
       font-size: 0.875em;
       margin-right: 2px;
@@ -199,11 +226,19 @@ export class GameCardComponent {
   readonly pinned = input(false);
   /** True while the game's stats are being refreshed by hand. */
   readonly refreshing = input(false);
+  /** Extra facts from other sources (time to beat, …); undefined until fetched. */
+  readonly metadata = input<GameMetadata>();
+  readonly refreshingMetadata = input(false);
 
   readonly pinToggle = output<void>();
   readonly refresh = output<void>();
+  readonly refreshMetadata = output<void>();
 
   protected readonly storeUrl = computed(() => steamStoreUrl(this.game().appId));
+  protected readonly timeToBeatTitle = computed(() => {
+    const submissions = this.metadata()?.timeToBeat?.submissions;
+    return `From IGDB player submissions${submissions ? ` (${submissions})` : ''}`;
+  });
   protected readonly contextPosition = signal({ x: 0, y: 0 });
   private readonly contextTrigger = viewChild.required<MatMenuTrigger>('contextTrigger');
 

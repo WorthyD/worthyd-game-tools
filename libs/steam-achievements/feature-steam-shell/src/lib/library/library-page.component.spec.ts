@@ -149,6 +149,9 @@ describe('LibraryPageComponent', () => {
     expect(el.textContent).toContain('2 of 2 games');
     expect(el.textContent).toContain('Checking achievement progress… 0 of 2');
 
+    http
+      .expectOne((req) => req.url === '/api/games/metadata' && req.params.get('appIds') === '1,2')
+      .flush([{ appId: 1, sources: ['igdb'], timeToBeat: { normallySeconds: 36_000 } }]);
     http.expectOne(`/api/players/${TEST_STEAM_ID}/games/1/progress`).flush(progress(1, 3, 4));
     http.expectOne(`/api/players/${TEST_STEAM_ID}/games/2/progress`).flush(progress(2, 0, 0));
     await new Promise((resolve) => setTimeout(resolve));
@@ -157,6 +160,7 @@ describe('LibraryPageComponent', () => {
     expect(el.textContent).not.toContain('Checking achievement progress');
     expect(el.textContent).toContain('3 of 4 achievements');
     expect(el.textContent).toContain('No achievements');
+    expect(el.textContent).toContain('10 hrs main');
     http.verify();
   });
 });

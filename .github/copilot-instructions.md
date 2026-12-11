@@ -48,6 +48,7 @@ TypeScript 6.0, Node 24 LTS (`.nvmrc`), npm.
 - **Steam Achievement Tracker**: all features live in `libs/steam-achievements/*` and are shared by the
   web, mobile and desktop apps (ADR 0012). The Steam API key exists only in `steam-achievements-api`
   (`STEAM_API_KEY` env var, `apps/steam-achievements-api/.env` locally); never put it in a client.
+  The same goes for the optional IGDB (Twitch) credentials, `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET`.
 - DCD needs `npm run config` (writes `apps/destiny-clan-dashboard/src/environments/secrets.ts`
   from the `API_KEY` env var) before it builds. Never commit that file or print its contents.
 

@@ -1,13 +1,25 @@
 #!/usr/bin/env tsx
 // @nx-target-name: serve
+import { GameMetadataService, IgdbMetadataSource } from '@steam-achievements/server/game-metadata';
 import { SteamWebApiClient } from '@steam-achievements/server/steam-web-api';
+import { createRateLimiter } from '@worthyd/shared/utils/rate-limiter';
 import { createApp } from './app/app';
 import { loadConfig } from './app/config';
 
 const config = loadConfig(process.env);
 const app = createApp({
   steam: new SteamWebApiClient({ apiKey: config.steamApiKey }),
-  corsOrigins: config.corsOrigins
+  corsOrigins: config.corsOrigins,
+  // Add more metadata sources to this list; each throttles its own API.
+  metadata: config.igdb
+    ? new GameMetadataService([
+        new IgdbMetadataSource({
+          clientId: config.igdb.clientId,
+          clientSecret: config.igdb.clientSecret,
+          limiter: createRateLimiter({ requestsPerSecond: config.igdb.requestsPerSecond })
+        })
+      ])
+    : undefined
 });
 
 const server = app.listen(config.port, config.host, async (error?: Error) => {

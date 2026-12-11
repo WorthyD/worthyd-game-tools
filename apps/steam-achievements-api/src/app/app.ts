@@ -1,5 +1,6 @@
 import express, { ErrorRequestHandler, RequestHandler, Router } from 'express';
 import { SteamApiErrorBody } from '@steam-achievements/models';
+import { GameMetadataError, GameMetadataService, MAX_METADATA_APP_IDS } from '@steam-achievements/server/game-metadata';
 import { SteamWebApiClient, SteamWebApiError } from '@steam-achievements/server/steam-web-api';
 
 /** The Steam calls the routes need; a fake can stand in for tests. */
@@ -16,12 +17,14 @@ export type SteamDataSource = Pick<
 export interface AppOptions {
   steam: SteamDataSource;
   corsOrigins: string[];
+  /** Game metadata (IGDB, …); without it /games/metadata answers 501. */
+  metadata?: Pick<GameMetadataService, 'getMetadata'>;
 }
 
 /** Seconds clients and CDNs may cache a Steam answer. Steam data changes slowly. */
 const CACHE_SECONDS = 300;
 
-export function createApp({ steam, corsOrigins }: AppOptions): express.Express {
+export function createApp({ steam, corsOrigins, metadata }: AppOptions): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors(corsOrigins));
@@ -62,6 +65,23 @@ export function createApp({ steam, corsOrigins }: AppOptions): express.Express {
       .json(await steam.getPlayerGameProgress(req.params['steamId'], Number(req.params['appId'])));
   });
 
+  // Metadata for up to MAX_METADATA_APP_IDS games: /games/metadata?appIds=400,620
+  api.get('/games/metadata', async (req, res) => {
+    if (!metadata) {
+      throw new GameMetadataError(
+        'Game metadata is not configured: set IGDB_CLIENT_ID and IGDB_CLIENT_SECRET for the API.',
+        501
+      );
+    }
+    const raw = typeof req.query['appIds'] === 'string' ? req.query['appIds'] : '';
+    const appIds = raw.split(',').filter(Boolean).map(Number);
+    if (appIds.length === 0 || appIds.length > MAX_METADATA_APP_IDS) {
+      throw new GameMetadataError(`Pass 1 to ${MAX_METADATA_APP_IDS} Steam app ids as ?appIds=1,2,3.`, 400);
+    }
+    // Not cached: clients keep their own cache and only ask for games they don't have (or a refresh).
+    res.set('Cache-Control', 'no-store').json(await metadata.getMetadata(appIds));
+  });
+
   app.use('/api', api);
   app.use((_req, res) => {
     res.status(404).json({ status: 404, message: 'Not found.' } satisfies SteamApiErrorBody);
@@ -94,7 +114,7 @@ function cors(allowed: string[]): RequestHandler {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Express spots error handlers by their 4 parameters.
 const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next) => {
-  if (err instanceof SteamWebApiError) {
+  if (err instanceof SteamWebApiError || err instanceof GameMetadataError) {
     res.status(err.status).json({ status: err.status, message: err.message } satisfies SteamApiErrorBody);
     return;
   }

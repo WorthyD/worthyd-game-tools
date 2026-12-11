@@ -9,6 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import {
   describeSteamApiError,
+  GameMetadataStore,
   GameProgressStore,
   LibraryPreferencesStore,
   SteamAchievementsApiService,
@@ -129,8 +130,11 @@ export const LIBRARY_HIDE_FILTERS: { value: LibraryHideFilter; label: string }[]
             [link]="['/games', game.appId]"
             [pinned]="prefs.pinnedSet().has(game.appId)"
             [refreshing]="progressStore.refreshing().includes(game.appId)"
+            [metadata]="metadataStore.metadata()[game.appId]"
+            [refreshingMetadata]="metadataStore.refreshing().includes(game.appId)"
             (pinToggle)="prefs.togglePin(game.appId)"
             (refresh)="progressStore.refreshGame(game.appId)"
+            (refreshMetadata)="metadataStore.refreshGame(game.appId)"
           />
         } @empty {
           <p>No games match. If you own games, check that your Steam game details are public.</p>
@@ -178,6 +182,7 @@ export class LibraryPageComponent {
   private readonly profile = inject(SteamProfileStore);
   protected readonly progressStore = inject(GameProgressStore);
   protected readonly prefs = inject(LibraryPreferencesStore);
+  protected readonly metadataStore = inject(GameMetadataStore);
 
   protected readonly sorts = LIBRARY_SORTS;
   protected readonly hideFilters = LIBRARY_HIDE_FILTERS;
@@ -214,7 +219,11 @@ export class LibraryPageComponent {
       const steamId = this.profile.steamId();
       const games = this.games.value();
       if (steamId && games) {
-        untracked(() => void this.progressStore.sync(steamId, games));
+        untracked(() => {
+          void this.progressStore.sync(steamId, games);
+          // A second background job: time to beat and other metadata, only for games not cached yet.
+          void this.metadataStore.sync(games.map((g) => g.appId));
+        });
       }
     });
   }

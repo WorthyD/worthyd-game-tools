@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
+  GameMetadata,
   GameProgress,
   OwnedGame,
   PlayerGameAchievements,
@@ -39,5 +40,10 @@ export class SteamAchievementsApiService {
   /** Unlocked and total counts for one game; one cheap call, used to crawl the whole library. */
   getGameProgress(steamId: string, appId: number): Observable<GameProgress> {
     return this.http.get<GameProgress>(`${this.baseUrl}/players/${steamId}/games/${appId}/progress`);
+  }
+
+  /** Metadata (time to beat, …) for up to 100 games at once. */
+  getGameMetadata(appIds: number[]): Observable<GameMetadata[]> {
+    return this.http.get<GameMetadata[]>(`${this.baseUrl}/games/metadata`, { params: { appIds: appIds.join(',') } });
   }
 }

@@ -111,6 +111,30 @@ export interface LibraryStats {
   rarest?: { appId: number; gameName: string; percent: number };
 }
 
+/** How long a game takes to beat, from player submissions. Times are in seconds; any may be missing. */
+export interface TimeToBeat {
+  /** Rushing through the main story. */
+  hastilySeconds?: number;
+  /** Main story plus some extras. */
+  normallySeconds?: number;
+  /** Everything, to 100%. */
+  completelySeconds?: number;
+  /** Player submissions behind the times. */
+  submissions?: number;
+}
+
+/**
+ * Extra facts about a game from sources other than Steam (IGDB for now), keyed by Steam app id. A
+ * field is missing when no source knew it.
+ */
+export interface GameMetadata {
+  appId: number;
+  /** Sources that answered for this game, even with nothing, e.g. ['igdb']. */
+  sources: string[];
+  igdbId?: number;
+  timeToBeat?: TimeToBeat;
+}
+
 /** How the library is ordered. */
 export type LibrarySort = 'most-played' | 'recent' | 'progress' | 'global-average' | 'name';
 

@@ -42,6 +42,12 @@ supports, and a small Express app is enough for a stateless proxy.
 - Per-game achievement progress is crawled in the background by `GameProgressStore` (like DCD's
   updater services) and cached in IndexedDB through `idb-keyval`, one record per profile. After the
   first crawl, a game is only re-checked when Steam reports it was played since its last check.
+- Game metadata from sources other than Steam (time to beat from IGDB, for now) is a second
+  background job: `GameMetadataStore` fetches only games missing from its own IndexedDB cache, in
+  throttled batches, from the API's `/games/metadata`. The API merges `GameMetadataSource`s
+  (`@steam-achievements/server/game-metadata`, server-only); each source throttles its own API with
+  `@worthyd/shared/utils/rate-limiter` (IGDB: `IGDB_REQUESTS_PER_SECOND`, default 4). IGDB's Twitch
+  credentials (`IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`) live only in the API, like the Steam key.
 - Mobile uses Capacitor with Angular Material, not Ionic components. Desktop uses Electron with
   `contextIsolation`, `sandbox` and no `nodeIntegration`; native features go through the preload bridge.
 - Apps keep zone.js ([ADR 0002](0002-keep-zone-js-change-detection.md)) and libs follow
@@ -54,6 +60,7 @@ supports, and a small Express app is enough for a stateless proxy.
 - Bad: Electron apps are large (bundled Chromium) compared with Tauri.
 - Bad: mobile and desktop need the proxy deployed at a public URL to work outside development.
 - Bad: new runtime dependencies: `express`, `@capacitor/*`, `electron`, and `@nx/node` / `@nx/esbuild`.
+- Bad: IGDB's API is free for non-commercial use only; commercial use needs an IGDB partnership.
 
 ### Confirmation
 
