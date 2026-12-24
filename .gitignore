@@ -50,3 +50,7 @@ Thumbs.db
 .nx/migrate-runs
 .nx/polygraph
 .nx/self-healing
+# Local secrets, e.g. apps/steam-achievements-api/.env (STEAM_API_KEY)
+.env
+.env.*
+!.env.example

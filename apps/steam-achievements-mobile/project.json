@@ -1,0 +1,131 @@
+{
+  "name": "steam-achievements-mobile",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/steam-achievements-mobile/src",
+  "tags": ["type:app"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/steam-achievements-mobile",
+        "browser": "apps/steam-achievements-mobile/src/main.ts",
+        "polyfills": ["zone.js"],
+        "tsConfig": "apps/steam-achievements-mobile/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/steam-achievements-mobile/public"
+          }
+        ],
+        "styles": ["apps/steam-achievements-mobile/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/steam-achievements/ui-steam/src/styles"]
+        }
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/steam-achievements-mobile/src/environments/environment.ts",
+              "with": "apps/steam-achievements-mobile/src/environments/environment.prod.ts"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4324
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "steam-achievements-mobile:build:production"
+        },
+        "development": {
+          "buildTarget": "steam-achievements-mobile:build:development"
+        }
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "steam-achievements-mobile:build",
+        "port": 4324,
+        "staticFilePath": "dist/apps/steam-achievements-mobile/browser",
+        "spa": true
+      }
+    },
+    "cap-add": {
+      "command": "npx cap add",
+      "options": {
+        "cwd": "apps/steam-achievements-mobile"
+      },
+      "metadata": {
+        "description": "Create a native project once: nx run steam-achievements-mobile:cap-add android|ios"
+      }
+    },
+    "cap-sync": {
+      "dependsOn": ["build"],
+      "command": "npx cap sync",
+      "options": {
+        "cwd": "apps/steam-achievements-mobile"
+      },
+      "metadata": {
+        "description": "Build the app and copy it into the native projects"
+      }
+    },
+    "cap-open": {
+      "command": "npx cap open",
+      "options": {
+        "cwd": "apps/steam-achievements-mobile"
+      },
+      "metadata": {
+        "description": "Open a native project in Android Studio or Xcode: cap-open android|ios"
+      }
+    },
+    "cap-run": {
+      "dependsOn": ["cap-sync"],
+      "command": "npx cap run",
+      "options": {
+        "cwd": "apps/steam-achievements-mobile"
+      },
+      "metadata": {
+        "description": "Run on a device or emulator: cap-run android|ios"
+      }
+    }
+  }
+}

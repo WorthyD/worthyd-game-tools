@@ -104,25 +104,153 @@
         "id": "pantry",
         "name": "Pantry",
         "bundles": [
-          { "id": "spring_crops_bundle", "name": " Spring Crops Bundle" },
-          { "id": "summer_crops_bundle", "name": "Summer Crops Bundle" },
-          { "id": "fall_crops_bundle", "name": "Fall Crops Bundle" },
-          { "id": "quality_crops_bundle", "name": "Quality Crops Bundle" },
-          { "id": "animal_bundle", "name": " Animal Bundle" },
-          { "id": "artisan_bundle", "name": " Artisan Bundle" }
+          {
+            "id": "spring_crops_bundle",
+            "name": " Spring Crops Bundle",
+            "items": [
+              { "itemId": "parsnip" },
+              { "itemId": "green_bean" },
+              { "itemId": "cauliflower" },
+              { "itemId": "potato" }
+            ]
+          },
+          {
+            "id": "summer_crops_bundle",
+            "name": "Summer Crops Bundle",
+            "items": [
+              { "itemId": "tomato" },
+              { "itemId": "hot_pepper" },
+              { "itemId": "blueberry" },
+              { "itemId": "melon" }
+            ]
+          },
+          {
+            "id": "fall_crops_bundle",
+            "name": "Fall Crops Bundle",
+            "items": [
+              { "itemId": "corn" },
+              { "itemId": "pumpkin" },
+              { "itemId": "yam" },
+              { "itemId": "eggplant" }
+            ]
+          },
+          {
+            "id": "quality_crops_bundle",
+            "name": "Quality Crops Bundle",
+            "items": [
+              { "itemId": "parsnip", "quantity": 5 },
+              { "itemId": "melon", "quantity": 5 },
+              { "itemId": "pumpkin", "quantity": 5 },
+              { "itemId": "corn", "quantity": 5 }
+            ]
+          },
+          {
+            "id": "animal_bundle",
+            "name": " Animal Bundle",
+            "required": 5,
+            "items": [
+              { "itemId": "large_milk" },
+              {
+                "id": "large_egg_brown",
+                "name": "Large Egg (Brown)",
+                "links": [{ "text": "Link", "url": "https://stardewvalleywiki.com/Large_Egg" }]
+              },
+              { "itemId": "large_egg" },
+              { "itemId": "large_goat_milk" },
+              { "itemId": "wool" },
+              { "itemId": "duck_egg" }
+            ]
+          },
+          {
+            "id": "artisan_bundle",
+            "name": " Artisan Bundle",
+            "required": 6,
+            "items": [
+              { "itemId": "truffle_oil" },
+              { "itemId": "cloth" },
+              { "itemId": "goat_cheese" },
+              { "itemId": "cheese" },
+              { "itemId": "honey" },
+              { "itemId": "apple" },
+              { "itemId": "apricot" },
+              { "itemId": "orange" },
+              { "itemId": "peach" },
+              { "itemId": "pomegranate" },
+              { "itemId": "cherry" }
+            ]
+          }
         ]
       },
       {
         "id": "fish_tank",
         "name": "Fish Tank",
         "bundles": [
-          { "id": "river_fish_bundle", "name": "River Fish Bundle" },
-          { "id": "new_bundle", "name": "New Bundle" },
-          { "id": "lake_fish_bundle", "name": "Lake Fish Bundle" },
-          { "id": "ocean_fish_bundle", "name": "Ocean Fish Bundle" },
-          { "id": "night_fishing_bundle", "name": "Night Fishing Bundle" },
-          { "id": "crab_pot_bundle", "name": "Crab Pot Bundle" },
-          { "id": "specialty_fish_bundle", "name": "Specialty Fish Bundle" }
+          {
+            "id": "river_fish_bundle",
+            "name": "River Fish Bundle",
+            "items": [
+              { "itemId": "sunfish" },
+              { "itemId": "catfish" },
+              { "itemId": "shad" },
+              { "itemId": "tiger_trout" }
+            ]
+          },
+          {
+            "id": "lake_fish_bundle",
+            "name": "Lake Fish Bundle",
+            "items": [
+              { "itemId": "largemouth_bass" },
+              { "itemId": "carp" },
+              { "itemId": "bullhead" },
+              { "itemId": "sturgeon" }
+            ]
+          },
+          {
+            "id": "ocean_fish_bundle",
+            "name": "Ocean Fish Bundle",
+            "items": [
+              { "itemId": "sardine" },
+              { "itemId": "tuna" },
+              { "itemId": "red_snapper" },
+              { "itemId": "tilapia" }
+            ]
+          },
+          {
+            "id": "night_fishing_bundle",
+            "name": "Night Fishing Bundle",
+            "items": [
+              { "itemId": "walleye" },
+              { "itemId": "bream" },
+              { "itemId": "eel" }
+            ]
+          },
+          {
+            "id": "crab_pot_bundle",
+            "name": "Crab Pot Bundle",
+            "required": 5,
+            "items": [
+              { "itemId": "lobster" },
+              { "itemId": "crayfish" },
+              { "itemId": "crab" },
+              { "itemId": "cockle" },
+              { "itemId": "mussel" },
+              { "itemId": "shrimp" },
+              { "itemId": "snail" },
+              { "itemId": "periwinkle" },
+              { "itemId": "oyster" },
+              { "itemId": "clam" }
+            ]
+          },
+          {
+            "id": "specialty_fish_bundle",
+            "name": "Specialty Fish Bundle",
+            "items": [
+              { "itemId": "pufferfish" },
+              { "itemId": "ghostfish" },
+              { "itemId": "sandfish" },
+              { "itemId": "woodskip" }
+            ]
+          }
         ]
       },
       {

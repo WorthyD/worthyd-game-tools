@@ -1,0 +1,9 @@
+{
+  "name": "util-rate-limiter",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/utils/util-rate-limiter/src",
+  "projectType": "library",
+  "tags": ["type:util"],
+  "// targets": "to see all targets run: nx show project util-rate-limiter --web",
+  "targets": {}
+}

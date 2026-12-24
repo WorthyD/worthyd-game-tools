@@ -18,7 +18,11 @@
     { "id": "furniture", "name": "Furniture", "icon": "chair" },
     { "id": "storage_equipment", "name": "Storage Equipment", "icon": "inventory_2" },
     { "id": "signs", "name": "Signs", "icon": "signpost" },
-    { "id": "misc", "name": "Misc", "icon": "more_horiz" }
+    { "id": "misc", "name": "Misc", "icon": "more_horiz" },
+    { "id": "spring", "name": "Spring", "icon": "deceased" },
+    { "id": "summer", "name": "Summer", "icon": "sunny" },
+    { "id": "fall", "name": "Fall", "icon": "nest_eco_leaf" },
+    { "id": "winter", "name": "Winter", "icon": "snowflake" }
   ],
   "categories": [
     { "id": "crafting", "name": "Crafting", "icon": "handyman" },
@@ -26,6 +30,9 @@
     { "id": "cooking", "name": "Cooking", "icon": "skillet" },
     { "id": "buildings", "name": "Buildings", "icon": "home" },
     { "id": "fish", "name": "Fish", "icon": "phishing" },
-    { "id": "foraging", "name": "Foraging", "icon": "forest" }
+    { "id": "foraging", "name": "Foraging", "icon": "forest" },
+    { "id": "crops", "name": "Crops", "icon": "wheat" },
+    { "id": "animal_product", "name": "Animal Product", "icon": "pets" },
+    { "id": "artisan_goods", "name": "Artisan Goods", "icon": "category" }
   ]
 }

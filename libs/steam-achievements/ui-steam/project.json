@@ -1,0 +1,10 @@
+{
+  "name": "ui-steam",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/steam-achievements/ui-steam/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["type:ui"],
+  "// targets": "to see all targets run: nx show project ui-steam --web",
+  "targets": {}
+}

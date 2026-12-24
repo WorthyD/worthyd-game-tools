@@ -1,0 +1,9 @@
+{
+  "name": "data-access-steam-web-api",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/steam-achievements/data-access-steam-web-api/src",
+  "projectType": "library",
+  "tags": ["type:data-access"],
+  "// targets": "to see all targets run: nx show project data-access-steam-web-api --web",
+  "targets": {}
+}
