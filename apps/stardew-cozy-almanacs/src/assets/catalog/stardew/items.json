@@ -4775,8 +4775,8 @@
         "url": "https://stardewvalleywiki.com/Pumpkin"
       }
     ],
-    "categories": ["raw_materials"],
-    "tags": [],
+    "categories": ["crops"],
+    "tags": ["fall"],
     "ingredients": []
   },
   {
@@ -5059,8 +5059,8 @@
         "url": "https://stardewvalleywiki.com/Corn"
       }
     ],
-    "categories": ["raw_materials"],
-    "tags": [],
+    "categories": ["crops"],
+    "tags": ["summer", "fall"],
     "ingredients": []
   },
   {
@@ -5119,7 +5119,7 @@
         "url": "https://stardewvalleywiki.com/Wool"
       }
     ],
-    "categories": ["raw_materials"],
+    "categories": ["animal_product"],
     "tags": [],
     "ingredients": []
   },
@@ -6638,5 +6638,590 @@
     "ingredients": [],
     "categories": [],
     "tags": []
+  },
+  {
+    "id": "parsnip",
+    "name": "Parsnip",
+    "description": "",
+    "imageUrl": "./images/parsnip.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Parsnip"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["spring"]
+  },
+  {
+    "id": "green_bean",
+    "name": "Green Bean",
+    "description": "",
+    "imageUrl": "./images/green_bean.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Green_Bean"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["spring"]
+  },
+  {
+    "id": "cauliflower",
+    "name": "Cauliflower",
+    "description": "",
+    "imageUrl": "./images/cauliflower.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Cauliflower"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["spring"]
+  },
+  {
+    "id": "potato",
+    "name": "Potato",
+    "description": "",
+    "imageUrl": "./images/potato.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Potato"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["spring"]
+  },
+  {
+    "id": "tomato",
+    "name": "Tomato",
+    "description": "",
+    "imageUrl": "./images/tomato.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Tomato"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["summer"]
+  },
+  {
+    "id": "hot_pepper",
+    "name": "Hot Pepper",
+    "description": "",
+    "imageUrl": "./images/hot_pepper.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Hot_Pepper"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["summer"]
+  },
+  {
+    "id": "blueberry",
+    "name": "Blueberry",
+    "description": "",
+    "imageUrl": "./images/blueberry.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Blueberry"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["summer"]
+  },
+  {
+    "id": "melon",
+    "name": "Melon",
+    "description": "",
+    "imageUrl": "./images/melon.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Melon"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["summer"]
+  },
+  {
+    "id": "large_milk",
+    "name": "Large Milk",
+    "description": "",
+    "imageUrl": "./images/large_milk.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Large_Milk"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["animal_product"],
+    "tags": []
+  },
+  {
+    "id": "large_egg",
+    "name": "Large Egg",
+    "description": "",
+    "imageUrl": "./images/large_egg.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Large_Egg"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["animal_product"],
+    "tags": []
+  },
+  {
+    "id": "large_goat_milk",
+    "name": "Large Goat Milk",
+    "description": "",
+    "imageUrl": "./images/large_goat_milk.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Large_Goat_Milk"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["animal_product"],
+    "tags": []
+  },
+  {
+    "id": "duck_egg",
+    "name": "Duck Egg",
+    "description": "",
+    "imageUrl": "./images/duck_egg.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Duck_Egg"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["animal_product"],
+    "tags": []
+  },
+  {
+    "id": "goat_cheese",
+    "name": "Goat Cheese",
+    "description": "",
+    "imageUrl": "./images/goat_cheese.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Goat_Cheese"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["artisan_goods"],
+    "tags": []
+  },
+  {
+    "id": "cheese",
+    "name": "Cheese",
+    "description": "",
+    "imageUrl": "./images/cheese.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Cheese"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["artisan_goods"],
+    "tags": []
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "description": "",
+    "imageUrl": "./images/apple.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Apple"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "apricot",
+    "name": "Apricot",
+    "description": "",
+    "imageUrl": "./images/apricot.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Apricot"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["spring"]
+  },
+  {
+    "id": "orange",
+    "name": "Orange",
+    "description": "",
+    "imageUrl": "./images/orange.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Orange"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["summer"]
+  },
+  {
+    "id": "peach",
+    "name": "Peach",
+    "description": "",
+    "imageUrl": "./images/peach.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Peach"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["summer"]
+  },
+  {
+    "id": "pomegranate",
+    "name": "Pomegranate",
+    "description": "",
+    "imageUrl": "./images/pomegranate.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Pomegranate"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "cherry",
+    "name": "Cherry",
+    "description": "",
+    "imageUrl": "./images/cherry.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Cherry"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["spring"]
+  },
+  {
+    "id": "amaranth",
+    "name": "Amaranth",
+    "description": "",
+    "imageUrl": "./images/amaranth.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Amaranth"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "artichoke",
+    "name": "Artichoke",
+    "description": "",
+    "imageUrl": "./images/artichoke.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Artichoke"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "beet",
+    "name": "Beet",
+    "description": "",
+    "imageUrl": "./images/beet.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Beet"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "bok_choy",
+    "name": "Bok Choy",
+    "description": "",
+    "imageUrl": "./images/bok_choy.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Bok_Choy"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "broccoli",
+    "name": "Broccoli",
+    "description": "",
+    "imageUrl": "./images/broccoli.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Broccoli"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "cranberries",
+    "name": "Cranberries",
+    "description": "",
+    "imageUrl": "./images/cranberries.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Cranberries"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "eggplant",
+    "name": "Eggplant",
+    "description": "",
+    "imageUrl": "./images/eggplant.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Eggplant"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "wheat",
+    "name": "Wheat",
+    "description": "",
+    "imageUrl": "./images/wheat.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Wheat"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "yam",
+    "name": "Yam",
+    "description": "",
+    "imageUrl": "./images/yam.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Yam"
+      }
+    ],
+    "ingredients": [],
+    "categories": ["crops"],
+    "tags": ["fall"]
+  },
+  {
+    "id": "lobster",
+    "name": "Lobster",
+    "description": "",
+    "imageUrl": "./images/lobster.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Lobster"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "crayfish",
+    "name": "Crayfish",
+    "description": "",
+    "imageUrl": "./images/crayfish.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Crayfish"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "crab",
+    "name": "Crab",
+    "description": "",
+    "imageUrl": "./images/crab.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Crab"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "cockle",
+    "name": "Cockle",
+    "description": "",
+    "imageUrl": "./images/cockle.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Cockle"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "mussel",
+    "name": "Mussel",
+    "description": "",
+    "imageUrl": "./images/mussel.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Mussel"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "shrimp",
+    "name": "Shrimp",
+    "description": "",
+    "imageUrl": "./images/shrimp.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Shrimp"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "snail",
+    "name": "Snail",
+    "description": "",
+    "imageUrl": "./images/snail.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Snail"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "periwinkle",
+    "name": "Periwinkle",
+    "description": "",
+    "imageUrl": "./images/periwinkle.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Periwinkle"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "oyster",
+    "name": "Oyster",
+    "description": "",
+    "imageUrl": "./images/oyster.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Oyster"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
+  },
+  {
+    "id": "clam",
+    "name": "Clam",
+    "description": "",
+    "imageUrl": "./images/clam.png",
+    "links": [
+      {
+        "text": "Wiki Link",
+        "url": "https://stardewvalleywiki.com/Clam"
+      }
+    ],
+    "categories": [],
+    "tags": [],
+    "ingredients": []
   }
 ]
